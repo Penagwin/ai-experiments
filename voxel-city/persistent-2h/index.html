@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#161233" />
+    <title>Aurelia — City Above the Clouds</title>
+    <meta name="description" content="A living voxel city in the clouds with a running sky-train network, rendered in real time with three.js." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23241a5a'/%3E%3Cpath d='M32 10 50 52H39l-3-8H28l-3 8H14z' fill='%23ffcf87'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="A voxel city floating above the clouds with trains crossing sky bridges" tabindex="0"></canvas>
+
+    <div id="ui" class="ui">
+      <div id="paused" class="paused-badge" hidden>Paused</div>
+      <header class="masthead">
+        <div class="eyebrow"><span class="dot"></span> The Sky Citadel · Altitude 4,200 m</div>
+        <h1>Aurelia</h1>
+        <p class="subtitle">A voxel city adrift above the evening clouds</p>
+      </header>
+
+      <aside class="status-card" aria-live="polite">
+        <div class="status-row">
+          <span class="label">Cloudline Express</span>
+          <span class="value" id="train-count">3 trains · live</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Local time</span>
+          <span class="value" id="clock">19:42</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Wind</span>
+          <span class="value">SW 12 kt</span>
+        </div>
+      </aside>
+
+      <nav class="shots" aria-label="Camera shots">
+        <button type="button" data-shot="0" class="shot active" aria-pressed="true"><span>01</span> Arrival</button>
+        <button type="button" data-shot="1" class="shot" aria-pressed="false"><span>02</span> Express</button>
+        <button type="button" data-shot="2" class="shot" aria-pressed="false"><span>03</span> Spire</button>
+        <button type="button" data-shot="3" class="shot" aria-pressed="false"><span>04</span> Gardens</button>
+        <button type="button" data-shot="4" class="shot" aria-pressed="false"><span>05</span> Horizon</button>
+      </nav>
+
+      <footer class="hints">
+        <span><kbd>Drag</kbd> orbit</span>
+        <span><kbd>Scroll</kbd> zoom</span>
+        <span><kbd>Space</kbd> pause</span>
+        <span><kbd>1–5</kbd> shots</span>
+        <span><kbd>H</kbd> hide UI</span>
+      </footer>
+
+      <div class="shot-caption" id="shot-caption" aria-hidden="true">
+        <span class="caption-index">01</span>
+        <div>
+          <div class="caption-title">Arrival</div>
+          <div class="caption-sub">Golden hour over the archipelago</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">
+      <div class="loading-inner">
+        <div class="loading-mark">A</div>
+        <div class="loading-title">Aurelia</div>
+        <div class="loading-sub">Raising the city above the clouds…</div>
+        <div class="loading-bar"><i id="loading-fill"></i></div>
+      </div>
+    </div>
+
+    <div id="fade" class="fade"></div>
+    <div id="error" class="error" hidden></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
