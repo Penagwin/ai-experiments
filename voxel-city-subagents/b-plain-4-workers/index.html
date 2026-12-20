@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#151733" />
+    <meta
+      name="description"
+      content="Aurelia — a living voxel city above the clouds. Watch sky trains run the Cloudline, taxis drift between towers, and golden hour settle over a floating metropolis."
+    />
+    <title>Aurelia — City in the Clouds</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23191b3a'/%3E%3Cpath d='M32 9l7 23-7 23-7-23z' fill='%23ffd2a1'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ff8c68'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body class="is-loading mode-cinematic">
+    <main id="app">
+      <canvas id="scene" aria-label="Animated 3D voxel city floating above a sea of clouds at golden hour"></canvas>
+
+      <div class="sky-shade" aria-hidden="true"></div>
+
+      <!-- Brand lockup -->
+      <header class="hud brand" style="--delay: 0.05s">
+        <p class="eyebrow"><span class="eyebrow-rule"></span>Skyline district · Est. 2187</p>
+        <h1 class="brand-title">
+          <span class="brand-name">Aurelia</span>
+          <span class="brand-tag">in the clouds</span>
+        </h1>
+        <p class="brand-copy">
+          A living voxel metropolis, four thousand metres above the sea.
+        </p>
+      </header>
+
+      <!-- Weather / clock -->
+      <aside class="hud weather glass" style="--delay: 0.16s" aria-label="Local conditions">
+        <div class="weather-main">
+          <span class="sun-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="presentation">
+              <circle cx="20" cy="20" r="7.5" />
+              <g class="sun-rays">
+                <path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.6 3.6M28.4 28.4L32 32M32 8l-3.6 3.6M11.6 28.4L8 32" />
+              </g>
+            </svg>
+          </span>
+          <div class="weather-copy">
+            <span class="eyebrow">Golden hour</span>
+            <strong id="clock" class="clock">18:24</strong>
+          </div>
+        </div>
+        <div class="weather-meta">
+          <span>18°C</span>
+          <i></i>
+          <span>West wind 12 km/h</span>
+          <i></i>
+          <span class="live-label"><span class="live-dot"></span>Live</span>
+        </div>
+      </aside>
+
+      <!-- Live transit board -->
+      <section class="hud transit-panel glass" style="--delay: 0.27s" aria-label="Live transit status">
+        <header class="transit-head">
+          <div class="transit-title">
+            <span class="eyebrow">Transit · Live</span>
+            <span class="transit-count" id="train-count">5 trains running</span>
+          </div>
+          <span class="transit-tag">Sky <i></i> Rail</span>
+        </header>
+        <div class="line-list" id="line-list"></div>
+        <footer class="transit-foot">
+          <span class="safety-pill"><span class="shield-dot"></span><span id="safety-text">0 conflicts</span></span>
+          <span class="foot-note">Block-signal control · live simulation</span>
+        </footer>
+      </section>
+
+      <!-- Camera dock -->
+      <div class="hud mode-meta" style="--delay: 0.34s" aria-live="polite">
+        <span class="mode-name" id="mode-name">Cinematic tour</span>
+        <span class="mode-sep">/</span>
+        <span class="mode-detail" id="mode-detail">One slow revolution over Aurelia</span>
+      </div>
+      <nav class="hud camera-dock glass" style="--delay: 0.38s" aria-label="Camera mode">
+        <button class="mode-btn is-active" data-mode="cinematic" type="button" aria-pressed="true" title="Cinematic tour (1)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" /><path d="M10.3 8.6l5.2 3.4-5.2 3.4z" /></svg>
+          <span>Cinematic</span>
+        </button>
+        <button class="mode-btn" data-mode="orbit" type="button" aria-pressed="false" title="Free orbit (2)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.4" /><ellipse cx="12" cy="12" rx="9.2" ry="4.3" transform="rotate(-26 12 12)" /><circle cx="19.3" cy="7.2" r="1.25" class="fill-dot" /></svg>
+          <span>Orbit</span>
+        </button>
+        <button class="mode-btn" data-mode="chase" type="button" aria-pressed="false" title="Chase a train (3)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3.8" width="12" height="13.2" rx="3" /><path d="M6 10.8h12M9 7.2h6" /><circle cx="9.2" cy="13.8" r="0.8" class="fill-dot" /><circle cx="14.8" cy="13.8" r="0.8" class="fill-dot" /><path d="M8.4 17l-1.8 3.2M15.6 17l1.8 3.2" /></svg>
+          <span>Chase</span>
+        </button>
+      </nav>
+
+      <!-- Utility controls -->
+      <div class="hud control-cluster" style="--delay: 0.46s">
+        <button id="btn-pause" class="icon-btn glass" type="button" aria-label="Pause simulation" title="Pause simulation (Space)">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8l9.5 6.2-9.5 6.2z" /></svg>
+        </button>
+        <button id="btn-hide" class="icon-btn glass" type="button" aria-label="Hide interface" title="Hide interface (H)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12s3.1-5.5 8.5-5.5S20.5 12 20.5 12s-3.1 5.5-8.5 5.5S3.5 12 3.5 12z" /><circle cx="12" cy="12" r="2.4" /><path d="M4.5 4.5l15 15" /></svg>
+        </button>
+        <button id="btn-full" class="icon-btn glass" type="button" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5V5h4.5M19 9.5V5h-4.5M5 14.5V19h4.5M19 14.5V19h-4.5" /></svg>
+        </button>
+      </div>
+
+      <button id="btn-show" class="show-ui glass" type="button" aria-label="Show interface">
+        Show interface <kbd>H</kbd>
+      </button>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="fatal" class="fatal" role="alert" hidden>
+        <span class="eyebrow">Unable to start the city</span>
+        <p id="fatal-message"></p>
+      </div>
+
+      <!-- Loading veil -->
+      <section id="loading" class="loading-veil" aria-label="Loading Aurelia">
+        <div class="loader-inner">
+          <p class="eyebrow loader-eyebrow"><span class="eyebrow-rule"></span>Skyline district · Est. 2187</p>
+          <div class="loader-logo" aria-hidden="true">
+            <span class="loader-mark">
+              <svg viewBox="0 0 48 64"><path d="M24 3l11 29-11 29L13 32z" /><path d="M24 13l5.4 19L24 51l-5.4-19z" class="mark-core" /></svg>
+            </span>
+            <span class="loader-name">Aurelia</span>
+          </div>
+          <p class="loader-tag">A city above the clouds</p>
+          <div class="loader-track"><span id="loader-bar" class="loader-bar"></span></div>
+          <div class="loader-status"><span id="loader-label">Charting the sky</span><span id="loader-percent">0%</span></div>
+        </div>
+        <p class="loader-foot">Voxel metropolis · Golden hour · Live transit simulation</p>
+      </section>
+    </main>
+
+    <noscript>
+      <div class="noscript">Aurelia needs JavaScript and WebGL 2 to render this voxel city.</div>
+    </noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
