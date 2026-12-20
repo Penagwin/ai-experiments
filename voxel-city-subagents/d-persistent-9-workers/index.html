@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b132b" />
+  <meta name="description" content="Aurelia — a living voxel city in the clouds. Six trains, nine stations, floating islands and a sky that never stops moving." />
+  <title>Aurelia — City in the Clouds</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1734'/%3E%3Cpath d='M32 9l7 17 16 6-16 6-7 17-7-17-16-6 16-6z' fill='%23ffd27a'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%237ce2ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body data-period="golden">
+  <canvas id="scene" aria-label="Aurelia, a voxel city floating in the clouds"></canvas>
+  <div class="screen-shade" aria-hidden="true"></div>
+
+  <div id="ui" class="ui">
+    <!-- Brand -->
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="46" height="46" fill="none">
+          <circle cx="32" cy="32" r="29" stroke="currentColor" stroke-opacity=".35" />
+          <path d="M32 7l6.4 17.2L55 30.5l-16.6 6.3L32 54l-6.4-17.2L9 30.5l16.6-6.3z" fill="currentColor" />
+          <circle cx="32" cy="30.5" r="5.2" fill="#0c1731" />
+          <circle cx="32" cy="30.5" r="2.2" fill="#7ce2ff" />
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <p class="eyebrow">Aurelia <span class="dot">·</span> Skyline Archipelago</p>
+        <h1>City in the Clouds</h1>
+        <p class="tagline">A living voxel diorama adrift above the cloud sea</p>
+      </div>
+    </header>
+
+    <!-- Right rail: clock + live transit -->
+    <aside class="rail" aria-label="Time and transit">
+      <section class="card time-card" aria-label="Time of day">
+        <div class="time-head">
+          <div class="sky-orb" id="sky-orb" aria-hidden="true">
+            <svg class="orb-sun" viewBox="0 0 40 40" width="34" height="34" fill="none">
+              <circle cx="20" cy="20" r="8.2" fill="currentColor" />
+              <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M20 3.5v4.2M20 32.3v4.2M3.5 20h4.2M32.3 20h4.2M8.3 8.3l3 3M28.7 28.7l3 3M31.7 8.3l-3 3M11.3 28.7l-3 3"/>
+              </g>
+            </svg>
+            <svg class="orb-moon" viewBox="0 0 40 40" width="34" height="34" fill="none">
+              <path d="M26.8 6.6a14.8 14.8 0 1 0 7.1 22.3A12.3 12.3 0 0 1 26.8 6.6z" fill="currentColor" />
+              <circle cx="29.5" cy="11" r="1.1" fill="currentColor" opacity=".8"/>
+              <circle cx="35" cy="18" r=".8" fill="currentColor" opacity=".65"/>
+            </svg>
+          </div>
+          <div class="time-copy">
+            <p class="eyebrow" id="period-label">Golden hour</p>
+            <div class="clock" id="clock">17:21</div>
+          </div>
+          <button class="auto-toggle is-on" id="auto-cycle" type="button" role="switch" aria-checked="true" title="Toggle automatic day/night cycle">
+            <span class="auto-track"><span class="auto-thumb"></span></span>
+            <span class="auto-text">Auto cycle</span>
+          </button>
+        </div>
+
+        <div class="scrub-wrap">
+          <input id="time-scrub" class="time-scrub" type="range" min="0" max="24" step="0.01" value="17.35" aria-label="Time of day" />
+          <div class="scrub-ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Time presets">
+          <button type="button" class="chip" data-preset="golden">Golden</button>
+          <button type="button" class="chip" data-preset="dusk">Dusk</button>
+          <button type="button" class="chip" data-preset="night">Night</button>
+          <button type="button" class="chip" data-preset="dawn">Dawn</button>
+          <button type="button" class="chip" data-preset="day">Day</button>
+        </div>
+      </section>
+
+      <section class="card transit-card" aria-label="Live transit network">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Skyline Transit</p>
+            <h2>Live network</h2>
+          </div>
+          <div class="live-pill"><span class="live-dot"></span>Live</div>
+        </div>
+        <div class="map-wrap">
+          <canvas id="minimap" aria-label="Transit map with live trains"></canvas>
+          <div class="map-scrim" aria-hidden="true"></div>
+          <div class="map-legend" aria-hidden="true">
+            <span><i class="dot orbital"></i>Orbital</span>
+            <span><i class="dot meridian"></i>Skyway</span>
+            <span><i class="dot junction"></i>Junction</span>
+          </div>
+        </div>
+        <div class="arrivals-head" aria-hidden="true"><span>Line</span><span>Next stop</span><span>ETA</span></div>
+        <div class="arrivals" id="arrivals" aria-live="off"></div>
+        <div class="transit-foot">
+          <span id="fleet-summary">6 trains · 9 stations · 4 junctions</span>
+          <span class="safety-badge" title="Junction interlocking and train spacing are enforced by the simulation">Interlocked</span>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Bottom left: shot caption + camera dock -->
+    <div class="bottom-left">
+      <div class="shot-caption" id="shot-caption" aria-live="polite">
+        <p class="eyebrow" id="shot-kicker">Cinematic tour · 01 / 07</p>
+        <h2 id="shot-title">Arrival at Aurelia</h2>
+        <p id="shot-subtitle">A city adrift above the cloud sea</p>
+        <div class="shot-meta">
+          <div class="shot-progress"><span id="shot-progress-fill"></span></div>
+          <span class="shot-nudge" id="shot-nudge">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><path d="M6.2 3.6l11.6 8.7-5 .9 2.7 5.4-2.2 1.1-2.8-5.4-3.5 3.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            <span>Drag to take control</span>
+          </span>
+        </div>
+      </div>
+      <nav class="camera-dock" id="camera-dock" aria-label="Camera modes"></nav>
+    </div>
+
+    <!-- Bottom center hints -->
+    <div class="hints" id="hints" aria-hidden="true">
+      <span><kbd>Drag</kbd> orbit</span>
+      <span><kbd>Scroll</kbd> zoom</span>
+      <span class="hint-optional"><kbd>1</kbd>–<kbd>5</kbd> cameras</span>
+      <span class="hint-optional"><kbd>?</kbd> help</span>
+    </div>
+
+    <!-- Bottom right tools -->
+    <div class="tool-dock" id="tool-dock" role="toolbar" aria-label="View tools">
+      <button type="button" class="tool-btn" id="btn-pause" title="Pause or resume the city (Space)">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" fill="currentColor"/></svg>
+        <span>Pause</span>
+      </button>
+      <button type="button" class="tool-btn" id="btn-quality" title="Cycle render quality">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3l2.4 5.6L20 10l-5.6 1.4L12 17l-2.4-5.6L4 10l5.6-1.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>
+        <span id="quality-label">Quality · High</span>
+      </button>
+      <button type="button" class="tool-btn" id="btn-photo" title="Save a postcard image">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 8.2h3.1l1.3-2h7.2l1.3 2H20v10.3H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>Postcard</span>
+      </button>
+      <button type="button" class="tool-btn" id="btn-help" title="Controls and shortcuts (?)" aria-expanded="false" aria-controls="help-popover">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.9.5-1.2 1-1.2 1.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="currentColor"/></svg>
+        <span>Help</span>
+      </button>
+      <button type="button" class="tool-btn" id="btn-hide" title="Hide interface (H)">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/></svg>
+        <span>Hide UI</span>
+      </button>
+    </div>
+
+    <div class="status-flag" id="pause-flag" aria-live="polite">
+      <span class="pause-icon" aria-hidden="true"></span> Simulation paused <span class="flag-hint">Press Space to resume</span>
+    </div>
+
+    <!-- Keyboard legend popover -->
+    <section class="help-popover" id="help-popover" aria-label="Controls and shortcuts" aria-hidden="true">
+      <header class="help-head">
+        <div>
+          <p class="eyebrow">Field guide</p>
+          <h2>Controls &amp; shortcuts</h2>
+        </div>
+        <button type="button" class="help-close" id="help-close" aria-label="Close shortcuts">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="help-grid">
+        <div class="help-col">
+          <p class="help-group">Camera</p>
+          <div class="help-row"><span>Switch camera</span><span class="keys"><kbd>1</kbd>–<kbd>5</kbd></span></div>
+          <div class="help-row"><span>Next camera</span><kbd>C</kbd></div>
+          <div class="help-row"><span>Prev / next shot</span><span class="keys"><kbd>←</kbd><kbd>→</kbd></span></div>
+          <div class="help-row"><span>Take control</span><span class="keys"><kbd>Drag</kbd><kbd>Scroll</kbd></span></div>
+        </div>
+        <div class="help-col">
+          <p class="help-group">Sky &amp; view</p>
+          <div class="help-row"><span>Next time preset</span><kbd>T</kbd></div>
+          <div class="help-row"><span>Auto day/night</span><kbd>A</kbd></div>
+          <div class="help-row"><span>Pause / resume</span><kbd>Space</kbd></div>
+          <div class="help-row"><span>Hide interface</span><kbd>H</kbd></div>
+          <div class="help-row"><span>Fullscreen</span><kbd>F</kbd></div>
+        </div>
+      </div>
+      <p class="help-foot">Drag the scene to take control · <kbd>?</kbd> or <kbd>Esc</kbd> closes</p>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <div class="ui-restore" id="ui-restore">Press <kbd>H</kbd> to show the interface</div>
+
+  <!-- Loading / boot screen -->
+  <div id="loading" class="loading">
+    <div class="loading-sky" aria-hidden="true">
+      <span class="load-star s1"></span><span class="load-star s2"></span><span class="load-star s3"></span>
+      <span class="load-star s4"></span><span class="load-star s5"></span><span class="load-star s6"></span>
+      <div class="loading-clouds"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="cloud c4"></span></div>
+    </div>
+    <div class="loading-inner">
+      <div class="loading-emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="104" height="104" fill="none">
+          <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.18)" />
+          <circle cx="60" cy="60" r="52" stroke="rgba(255,210,122,.8)" stroke-dasharray="70 257" stroke-linecap="round" class="orbit-arc" />
+          <path d="M60 18l11.2 30.8L102 60 71.2 71.2 60 102 48.8 71.2 18 60l30.8-11.2z" fill="#ffd27a" />
+          <circle cx="60" cy="60" r="9" fill="#0d1734" />
+          <circle cx="60" cy="60" r="4" fill="#7ce2ff" />
+        </svg>
+      </div>
+      <p class="eyebrow loading-eyebrow">Welcome to Aurelia</p>
+      <h1 class="loading-title">City in the Clouds</h1>
+      <p class="loading-sub" id="loading-label">Charting the skyline…</p>
+      <div class="loading-bar"><span id="loading-fill"></span></div>
+      <div class="loading-meta">
+        <span id="loading-step">Preparing the archipelago</span>
+        <span id="loading-percent">0%</span>
+      </div>
+      <div class="loading-error" id="loading-error" hidden></div>
+    </div>
+    <p class="loading-foot">Voxel skyline · live rail transit · day-night cycle · built with three.js</p>
+  </div>
+
+  <noscript><div class="noscript">Aurelia needs JavaScript and WebGL to run.</div></noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
