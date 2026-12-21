@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1228" />
+  <meta name="description" content="Aurelia — a living voxel city suspended above the clouds. An interactive real-time 3D diorama built with three.js." />
+  <title>Aurelia — The City Above the Clouds</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131c3a'/%3E%3Cpath d='M32 8 54 21 32 34 10 21Z' fill='%23ffc66a'/%3E%3Cpath d='M10 21 32 34v22L10 43Z' fill='%23e97862'/%3E%3Cpath d='M54 21 32 34v22l22-13Z' fill='%232f8d91'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="Aurelia: an animated voxel city floating above the clouds"></canvas>
+
+    <div id="loading" role="status" aria-live="polite">
+      <div class="loader-inner">
+        <div class="loader-mark" aria-hidden="true">
+          <svg viewBox="0 0 96 80" width="96" height="80">
+            <path d="M48 4 90 27 48 50 6 27Z" fill="#ffc66a"/>
+            <path d="M6 27 48 50v26L6 53Z" fill="#e97862"/>
+            <path d="M90 27 48 50v26l42-23Z" fill="#2f8d91"/>
+            <path d="M48 14 75 29 48 44 21 29Z" fill="#fff3d6" opacity=".88"/>
+            <path d="M21 29 48 44v19L21 48Z" fill="#ffdca0" opacity=".5"/>
+            <path d="M75 29 48 44v19l27-15Z" fill="#7fe7f7" opacity=".45"/>
+          </svg>
+        </div>
+        <div class="loader-title">Aurelia</div>
+        <div class="loader-sub">The City Above the Clouds</div>
+        <div class="loader-bar"><i id="loaderProgress"></i></div>
+        <div class="loader-step" id="loaderStep">Charting cloud currents…</div>
+      </div>
+    </div>
+
+    <div id="ui">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 96 80" width="38" height="32">
+              <path d="M48 4 90 27 48 50 6 27Z" fill="#ffc66a"/>
+              <path d="M6 27 48 50v26L6 53Z" fill="#e97862"/>
+              <path d="M90 27 48 50v26l42-23Z" fill="#2f8d91"/>
+              <path d="M48 14 75 29 48 44 21 29Z" fill="#fff3d6" opacity=".9"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1>Aurelia</h1>
+            <p>City above the clouds</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="btnExploreMobile" class="chip mobile-explore-btn" type="button" aria-expanded="false" aria-controls="explorePanel">Explore</button>
+          <button id="btnSound" class="chip" type="button" aria-pressed="false" aria-label="Ambient sound" title="Toggle ambient sound (M)">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8.8v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></svg>
+            <span>Sound off</span>
+          </button>
+          <button id="btnFullscreen" class="chip icon-chip" type="button" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 5h5v2H7v3H5V5zm9 0h5v5h-2V7h-3V5zM5 14h2v3h3v2H5v-5zm12 0h2v5h-5v-2h3v-3z" fill="currentColor"/></svg>
+          </button>
+          <button id="btnHideUI" class="chip icon-chip" type="button" aria-label="Hide interface" title="Hide interface (H)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5c5.5 0 9.5 5.2 9.5 7s-4 7-9.5 7-9.5-5.2-9.5-7 4-7 9.5-7zm0 2c-3.9 0-7.1 3.7-7.4 5 .3 1.3 3.5 5 7.4 5s7.1-3.7 7.4-5c-.3-1.3-3.5-5-7.4-5zm0 1.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <aside class="story-card" id="storyCard" aria-live="polite">
+        <div class="story-eyebrow">
+          <span class="pulse-dot"></span>
+          <span id="storyArea">Aurelia</span>
+          <span class="story-index" id="storyIndex">01 / 07</span>
+        </div>
+        <h2 id="storyTitle">The City Above the Clouds</h2>
+        <p id="storyBlurb">A floating voxel metropolis, held aloft above an endless sea of cloud.</p>
+        <div class="story-progress"><i id="storyProgress"></i></div>
+      </aside>
+
+      <aside class="explore-panel" id="explorePanel">
+        <button class="panel-toggle" id="exploreToggle" type="button" aria-expanded="true" aria-controls="exploreList">
+          <span>Explore Aurelia</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="explore-list" id="exploreList"></div>
+      </aside>
+
+      <div class="status-readout" id="statusReadout">
+        <div class="stat"><span class="stat-label">Elevation</span><span class="stat-value" id="statAlt">4,200 m</span></div>
+        <div class="stat"><span class="stat-label">Wind</span><span class="stat-value" id="statWind">NE 12 kn</span></div>
+        <div class="stat"><span class="stat-label">Next arrival</span><span class="stat-value" id="statTrain">—</span></div>
+      </div>
+
+      <div class="bottom-hud">
+        <nav class="mode-dock" id="modeDock" aria-label="Camera modes">
+          <button type="button" data-mode="cinematic" class="mode-btn active">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h11v12H4V6zm12 3.5 4-2.5v10l-4-2.5v-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 10.2v3.6l3-1.8-3-1.8z" fill="currentColor"/></svg>
+            <span>Cinematic</span>
+          </button>
+          <button type="button" data-mode="orbit" class="mode-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="8.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(-24 12 12)"/><circle cx="18.8" cy="8.1" r="1.5" fill="currentColor"/></svg>
+            <span>Orbit</span>
+          </button>
+          <button type="button" data-mode="follow" class="mode-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 15h14v3H5v-3zm1.5-5h11l1.5 3h-14l1.5-3zm2-3h8v2h-8V7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.5" cy="19" r="1.4" fill="currentColor"/><circle cx="16.5" cy="19" r="1.4" fill="currentColor"/></svg>
+            <span>Follow Rail</span>
+          </button>
+          <button type="button" id="btnNextTrain" class="mode-btn next-train" hidden title="Cycle train (N)">
+            <span id="trainName">The Zephyr</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </nav>
+
+        <div class="time-console" id="timeConsole">
+          <button id="btnPlay" class="play-btn" type="button" aria-label="Pause simulation" title="Pause / play (Space)">
+            <svg id="iconPause" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z" fill="currentColor"/></svg>
+            <svg id="iconPlay" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" hidden><path d="M8 5v14l11-7L8 5z" fill="currentColor"/></svg>
+          </button>
+          <div class="time-readout">
+            <span class="clock" id="clockReadout">16:48</span>
+            <span class="phase" id="phaseReadout">Golden Hour</span>
+          </div>
+          <div class="time-track-wrap">
+            <input id="timeSlider" class="time-slider" type="range" min="0" max="1000" step="1" value="700" aria-label="Time of day" aria-valuetext="16:48, Golden Hour" />
+            <div class="time-ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+          </div>
+          <div class="time-chips" role="group" aria-label="Time presets">
+            <button type="button" data-time="0.27" aria-pressed="false">Dawn</button>
+            <button type="button" data-time="0.52" aria-pressed="false">Noon</button>
+            <button type="button" data-time="0.70" aria-pressed="false">Golden</button>
+            <button type="button" data-time="0.94" aria-pressed="false">Night</button>
+          </div>
+          <button id="btnTimeCycle" class="time-cycle-btn" type="button" title="Cycle time of day">Dawn</button>
+          <button id="btnAuto" type="button" class="auto-btn is-on" aria-pressed="true" title="Auto-advance time">Auto</button>
+        </div>
+      </div>
+
+      <div class="hint" id="hint">Drag to orbit · Scroll to zoom · <kbd>Space</kbd> pause · <kbd>H</kbd> hide UI</div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <button id="btnShowUI" class="chip show-ui" type="button" aria-label="Show interface" hidden>Show interface</button>
+
+    <div id="errorOverlay" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle" hidden>
+      <div class="error-card">
+        <h2 id="errorTitle">Unable to start the skyline</h2>
+        <p id="errorMessage">WebGL could not be initialised in this browser.</p>
+        <button type="button" onclick="location.reload()">Try again</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

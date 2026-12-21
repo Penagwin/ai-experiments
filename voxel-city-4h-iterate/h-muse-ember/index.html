@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Skyline Above the Clouds — Voxel City</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230b1626'/><rect x='6' y='3' width='4' height='8' fill='%23ffb454'/><rect x='3' y='7' width='3' height='4' fill='%2356d8ff'/><rect x='10' y='6' width='3' height='5' fill='%2356d8ff'/><rect x='2' y='13' width='12' height='2' fill='%23ffffff'/></svg>"/>
+<style>
+  :root{
+    --glass: rgba(10,18,32,.62); --glass2: rgba(10,18,32,.78);
+    --line: rgba(160,210,255,.28); --txt:#eaf4ff; --dim:#9db8d2;
+    --accent:#ffb454; --accent2:#56d8ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1626;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:var(--txt)}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(0,0,0,.38)}
+  #loader{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#274b73 0%,#0b1626 70%);z-index:50;transition:opacity .9s ease}
+  #loader.done{opacity:0;pointer-events:none}
+  #loader .t{font-size:30px;font-weight:700;letter-spacing:.06em}
+  #loader .s{color:var(--dim);font-size:14px;letter-spacing:.14em;text-transform:uppercase}
+  #loader .bar{width:260px;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+  #loader .bar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px;animation:load 1.1s ease-in-out infinite alternate}
+  @keyframes load{from{transform:translateX(-40%)}to{transform:translateX(260%)}}
+  #hudTitle{position:fixed;top:16px;left:16px;padding:12px 16px 11px;z-index:10;max-width:340px}
+  #hudTitle h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.03em}
+  #hudTitle h1 span{color:var(--accent)}
+  #hudTitle p{margin:4px 0 0;font-size:12px;line-height:1.45;color:var(--dim)}
+  #stats{position:fixed;top:16px;right:16px;padding:10px 14px;z-index:10;font-size:12px;line-height:1.65;min-width:204px;font-variant-numeric:tabular-nums}
+  #stats b{color:#fff;font-weight:600}
+  #stats .k{color:var(--dim);letter-spacing:.05em;text-transform:uppercase;font-size:10px;margin-right:6px}
+  #stats .ok{color:#7ee2a0}
+  #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:10;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:11px 14px;max-width:min(1060px,calc(100vw - 24px))}
+  .grp{display:flex;gap:6px;align-items:center}
+  .lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:2px}
+  button{appearance:none;border:1px solid var(--line);background:rgba(30,52,82,.72);color:var(--txt);padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
+  button:hover{background:rgba(52,88,130,.9);border-color:rgba(160,210,255,.55)}
+  button.on{background:linear-gradient(135deg,#b97a26,#d99a3a);border-color:#ffcf8a;color:#fff8ec}
+  button.chase-on{background:linear-gradient(135deg,#1e7fa8,#2aa8d8);border-color:#9be6ff}
+  input[type=range]{accent-color:var(--accent);width:150px;cursor:pointer}
+  select{appearance:none;border:1px solid var(--line);background:rgba(30,52,82,.9);color:var(--txt);padding:6px 8px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer}
+  #hint{position:fixed;left:16px;bottom:16px;z-index:9;padding:8px 12px;font-size:11.5px;color:var(--dim);max-width:260px;line-height:1.5}
+  #hint b{color:var(--txt)}
+  #clockReadout{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);min-width:52px;text-align:center}
+  @media (max-width:820px){
+    #hudTitle{max-width:250px}#hudTitle p{display:none}
+    #stats{display:none}#hint{display:none}
+    input[type=range]{width:104px}
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="loader">
+  <div class="t">SKYLINE</div>
+  <div class="s">Building a city above the clouds…</div>
+  <div class="bar"><i></i></div>
+</div>
+
+<header id="hudTitle" class="card">
+  <h1>Skyline <span>Above the Clouds</span></h1>
+  <p>A voxel city on floating islands over a cloud sea — elevated railway, ring-road traffic, cable car, Ferris wheel and a full day–night cycle. Drag to orbit, scroll to zoom.</p>
+</header>
+
+<aside id="stats" class="card">
+  <div><span class="k">Render</span><b id="statFps">– fps</b></div>
+  <div><span class="k">Train</span><b id="statTrain">—</b></div>
+  <div><span class="k">Next stop</span><b id="statStop">—</b></div>
+  <div><span class="k">City time</span><b id="statClock">—</b></div>
+</aside>
+
+<div id="hint" class="card">
+  <b>Controls</b><br>Drag&nbsp;· orbit&nbsp;&nbsp;Wheel&nbsp;· zoom&nbsp;&nbsp;Right-drag&nbsp;· pan<br>
+  <b>Train cam</b> rides the express. <b>Night</b> jumps to dusk.
+</div>
+
+<nav id="bar" class="card">
+  <div class="grp" id="viewBtns">
+    <span class="lbl">View</span>
+    <button data-view="overview" class="on">Overview</button>
+    <button data-view="skyline">Skyline</button>
+    <button data-view="station">Station</button>
+    <button data-view="clouds">Cloud sea</button>
+    <button data-view="night">Dusk set</button>
+    <button id="chaseBtn">Train cam</button>
+  </div>
+  <div class="grp">
+    <span class="lbl">Time</span>
+    <button id="cycleBtn" class="on" title="Toggle automatic day cycle">Auto day</button>
+    <input id="timeSlider" type="range" min="0" max="24" step="0.02" value="9.4"/>
+    <span id="clockReadout">09:24</span>
+  </div>
+  <div class="grp">
+    <span class="lbl">Speed</span>
+    <select id="speedSel" title="Simulation speed">
+      <option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option>
+      <option value="2">2×</option>
+      <option value="4">4×</option>
+    </select>
+    <button id="orbitBtn" class="on" title="Slow cinematic auto-orbit">Auto orbit</button>
+    <button id="labelsBtn" title="Toggle landmark labels">Labels</button>
+    <button id="tourBtn" title="Guided cinematic camera tour">Tour</button>
+  </div>
+</nav>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
