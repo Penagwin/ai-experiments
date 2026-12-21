@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1326">
+  <meta name="description" content="Aurelia: a living voxel city above the clouds, with a real-time automated transit network built in three.js.">
+  <title>Aurelia — The City Above the Clouds</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1326'/%3E%3Cpath d='M32 10l20 11-20 11-20-11z' fill='%23ffb454'/%3E%3Cpath d='M12 21l20 11v22L12 43z' fill='%2358e6ff'/%3E%3Cpath d='M52 21L32 32v22l20-11z' fill='%23f5e9d3'/%3E%3C/svg%3E">
+</head>
+<body class="is-loading">
+  <canvas id="scene" aria-label="Animated 3D voxel city floating above a sea of clouds"></canvas>
+
+  <!-- HUD -->
+  <div id="ui">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path class="bm-top" d="M32 7l22 12-22 12L10 19z"/>
+          <path class="bm-left" d="M10 19l22 12v26L10 45z"/>
+          <path class="bm-right" d="M54 19L32 31v26l22-12z"/>
+          <path class="bm-spark" d="M32 25l3 5-3 5-3-5z"/>
+        </svg>
+        <div class="brand-text">
+          <div class="brand-name">Aurelia</div>
+          <div class="brand-sub">The City Above the Clouds</div>
+        </div>
+        <div class="live-ticker" id="live-ticker" aria-live="polite">
+          <span class="ticker-dot"></span>
+          <span id="ticker-text">Cloudline Transit · All lines operational</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="time-card glass" id="time-card">
+          <div class="time-main">
+            <span class="time-kicker"><i class="pulse-dot" id="time-pulse"></i><span id="time-phase">Golden hour</span></span>
+            <span class="time-readout" id="time-readout">17:24</span>
+          </div>
+          <div class="time-arc" aria-hidden="true">
+            <div class="time-arc-track"></div>
+            <div class="time-arc-fill" id="time-arc-fill"></div>
+            <div class="time-arc-knob" id="time-arc-knob"></div>
+          </div>
+        </div>
+        <button class="icon-btn glass" id="btn-quality" type="button" title="Rendering quality (Q)" aria-label="Cycle rendering quality">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6"/></svg>
+          <span class="btn-mini-label" id="quality-label">Auto</span>
+        </button>
+        <button class="icon-btn glass" id="btn-sound" type="button" title="Ambient sound (M)" aria-label="Toggle ambient sound" aria-pressed="false">
+          <svg class="ic-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l4 6M21 9l-4 6"/></svg>
+          <svg class="ic-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
+        </button>
+        <button class="icon-btn glass" id="btn-help" type="button" title="Controls & info (?)" aria-label="Open help">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 115.2 1.9c-.9.8-1.9 1.4-1.9 2.8M12.5 17.2h.01"/></svg>
+        </button>
+        <button class="icon-btn glass" id="btn-panel" type="button" title="Transit operations (O)" aria-label="Toggle transit operations panel" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+        <button class="icon-btn glass" id="btn-hide" type="button" title="Hide interface (H)" aria-label="Hide interface">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Transit operations panel -->
+    <aside class="ops-panel glass" id="ops-panel" aria-label="Cloudline Transit operations">
+      <div class="ops-head">
+        <div>
+          <div class="eyebrow">Cloudline Transit</div>
+          <h2>Operations</h2>
+        </div>
+        <div class="ops-live"><i class="pulse-dot"></i>Live</div>
+      </div>
+      <div class="ops-chips" id="ops-chips">
+        <div class="ops-chip"><span id="chip-trains">5</span><small>trains</small></div>
+        <div class="ops-chip"><span id="chip-stations">6</span><small>stations</small></div>
+        <div class="ops-chip"><span id="chip-headway">—</span><small>min gap</small></div>
+      </div>
+      <div class="ops-body" id="ops-body">
+        <div class="ops-loading">Syncing with the signal box…</div>
+      </div>
+      <div class="ops-foot">
+        <div class="signals-head"><span>Signal board</span><span class="mono" id="signal-summary">—</span></div>
+        <div class="signal-row" id="signal-board"></div>
+      </div>
+    </aside>
+
+    <!-- Cinematic caption / rail picker -->
+    <div class="shot-caption" id="shot-caption">
+      <div class="shot-rule"><span id="shot-index">01</span><i></i></div>
+      <div class="shot-title" id="shot-title">Arrival over the Cloud Sea</div>
+      <div class="shot-sub" id="shot-sub">Golden hour above the archipelago</div>
+      <div class="hint-line">
+        <span><kbd>Drag</kbd> free camera</span>
+        <span><kbd>1</kbd>–<kbd>4</kbd> views</span>
+        <span><kbd>Space</kbd> pause</span>
+        <span><kbd>F</kbd> fireworks</span>
+      </div>
+    </div>
+
+    <!-- Bottom control dock -->
+    <div class="dock-wrap">
+      <div class="dock glass" role="toolbar" aria-label="Scene controls">
+        <div class="dock-row dock-camera">
+          <span class="dock-label">Camera</span>
+          <div class="seg" id="mode-buttons" role="group" aria-label="Camera mode">
+            <button class="seg-btn is-active" data-mode="cinematic" type="button" title="Cinematic tour (1)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11v12H4zM15 10l5-3v10l-5-3z"/></svg><span>Cinematic</span>
+            </button>
+            <button class="seg-btn" data-mode="orbit" type="button" title="Free orbit camera (2)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 108 8M12 4l3-2M12 4l2.5 2.6"/><circle cx="12" cy="12" r="2.3"/></svg><span>Orbit</span>
+            </button>
+            <button class="seg-btn" data-mode="rail" type="button" title="Chase a train (3)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v11a3 3 0 01-3 3H9a3 3 0 01-3-3V4zM6 11h12M9 21l2-3M15 21l-2-3M9.5 15h.01M14.5 15h.01"/></svg><span>Rail Cam</span>
+            </button>
+            <button class="seg-btn" data-mode="spire" type="button" title="Spire orbit (4)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 7h-3v9h-4v-9H7l5-7zM8 21h8"/></svg><span>Spire</span>
+            </button>
+          </div>
+
+          <div class="rail-picker" id="rail-picker" hidden>
+            <button type="button" id="train-prev" aria-label="Previous train">‹</button>
+            <span id="train-label">AUR-01 · Sunward</span>
+            <button type="button" id="train-next" aria-label="Next train">›</button>
+          </div>
+
+          <div class="dock-spacer"></div>
+          <div class="dock-actions">
+            <button class="pill-btn" id="btn-fireworks" type="button" title="Launch fireworks (F)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.6 2.6M18 6l-2.6 2.6M6 18l2.6-2.6M18 18l-2.6-2.6"/><circle cx="12" cy="12" r="1.7"/></svg>
+              <span>Fireworks</span>
+            </button>
+            <button class="pill-btn icon-only" id="btn-shot-next" type="button" title="Next cinematic shot (N)" aria-label="Next cinematic shot">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l8 7-8 7V5zM13 5l8 7-8 7V5z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="dock-row dock-time">
+          <button class="time-play" id="btn-pause" type="button" title="Pause or resume simulation (Space)" aria-label="Pause simulation" aria-pressed="false">
+            <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7V5z"/></svg>
+          </button>
+          <div class="time-track-wrap">
+            <span class="time-end" title="Midnight">🌙</span>
+            <input type="range" id="time-slider" min="0" max="24" step="0.01" value="17.4" aria-label="Time of day">
+            <span class="time-end" title="Noon">☀</span>
+          </div>
+          <button class="pill-btn subtle" id="btn-timeflow" type="button" title="Toggle automatic day/night cycle" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4"/></svg>
+            <span>Cycle</span>
+          </button>
+          <div class="speed-pills" role="group" aria-label="Time speed">
+            <button type="button" data-timespeed="1" class="is-active">1×</button>
+            <button type="button" data-timespeed="4">4×</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Restore UI button (visible only when UI hidden) -->
+    <button class="restore-ui glass" id="btn-show-ui" type="button" title="Show interface (H)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/></svg>
+      <span>Show interface</span>
+    </button>
+
+    <!-- Help modal -->
+    <div class="modal-backdrop" id="help-modal" hidden>
+      <div class="help-card glass" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <button class="modal-close" id="help-close" type="button" aria-label="Close help">×</button>
+        <div class="eyebrow">Flight manual</div>
+        <h2 id="help-title">Welcome to Aurelia</h2>
+        <p class="help-lead">A floating voxel city at golden hour, served by two fully automated rail loops. Every train, signal and clock is simulated live in your browser.</p>
+        <div class="help-grid">
+          <div class="help-col">
+            <h3>Camera</h3>
+            <ul class="key-list">
+              <li><kbd>1</kbd><span>Cinematic tour</span></li>
+              <li><kbd>2</kbd><span>Free orbit (drag, scroll, right-drag)</span></li>
+              <li><kbd>3</kbd><span>Rail Cam — ride a train</span></li>
+              <li><kbd>4</kbd><span>Spire orbit</span></li>
+              <li><kbd>N</kbd><span>Next cinematic shot</span></li>
+              <li><kbd>←</kbd><kbd>→</kbd><span>Previous / next train in Rail Cam</span></li>
+            </ul>
+          </div>
+          <div class="help-col">
+            <h3>World</h3>
+            <ul class="key-list">
+              <li><kbd>Space</kbd><span>Pause or resume simulation</span></li>
+              <li><kbd>F</kbd><span>Launch fireworks</span></li>
+              <li><kbd>T</kbd><span>Toggle automatic day/night cycle</span></li>
+              <li><kbd>O</kbd><span>Toggle transit operations</span></li>
+              <li><kbd>M</kbd><span>Ambient sound on / off</span></li>
+              <li><kbd>H</kbd><span>Hide / show interface</span></li>
+              <li><kbd>Q</kbd><span>Cycle quality: Auto, High, Balanced, Performance</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="help-stats" id="help-stats">
+          <div><span>Scene</span><b>Procedural voxels</b></div>
+          <div><span>Transit</span><b>2 loops · 5 trains · collision-checked headways</b></div>
+          <div><span>Atmosphere</span><b>Shader cloud sea · dynamic day/night</b></div>
+        </div>
+        <div class="help-foot">Built with three.js · No external assets · Rendering quality adapts to your GPU</div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Loading curtain -->
+  <div id="loading">
+    <div class="loader-inner">
+      <svg class="loader-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path class="lm-top" d="M32 7l22 12-22 12L10 19z"/>
+        <path class="lm-left" d="M10 19l22 12v26L10 45z"/>
+        <path class="lm-right" d="M54 19L32 31v26l22-12z"/>
+        <path class="lm-spark" d="M32 25l3 5-3 5-3-5z"/>
+      </svg>
+      <div class="loader-name">Aurelia</div>
+      <div class="loader-tagline">The City Above the Clouds</div>
+      <div class="loader-bar"><div class="loader-bar-fill" id="loading-bar"></div></div>
+      <div class="loader-status" id="loading-status">Charting the skyline…</div>
+    </div>
+    <div class="loader-foot">Cloudline Transit · Sector 07 · Altitude 2,400 m</div>
+  </div>
+
+  <noscript>
+    <div class="noscript">Aurelia needs JavaScript and WebGL 2 enabled to run.</div>
+  </noscript>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
