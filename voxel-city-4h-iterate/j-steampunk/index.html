@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0b1620">
+  <title>Aetherhaven — The Cogbound City in the Clouds</title>
+  <meta name="description" content="A living voxel steampunk city above the clouds: cargo airships, sky trains, road freight, flocks of birds and a clockwork economy.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230c1e2a'/%3E%3Cg fill='%23e0b25c'%3E%3Cpath d='M29 7h6l1.3 5.7 4.3 1.8 4.9-3.2 4 4-3.2 4.9 1.8 4.3L54 26v6l-5.9 1.3-1.8 4.3 3.2 4.9-4 4-4.9-3.2-4.3 1.8L35 53h-6l-1.3-5.9-4.3-1.8-4.9 3.2-4-4 3.2-4.9-1.8-4.3L11 33v-6l5.9-1.3 1.8-4.3-3.2-4.9 4-4 4.9 3.2 4.3-1.8L29 7zm3 15a10 10 0 1 0 0 20 10 10 0 0 0 0-20z'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='3.2' fill='%230c1e2a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="is-loading labels-on routes-off">
+  <div id="app">
+    <canvas id="scene" aria-label="3D view of Aetherhaven"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="grain" aria-hidden="true"></div>
+    <div id="labels" class="labels-layer" aria-hidden="true"></div>
+
+    <!-- ======================== HUD ======================== -->
+    <div id="ui">
+      <header class="topbar" id="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+            <circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-width="1" opacity=".35" stroke-dasharray="2 4"/>
+            <g fill="currentColor">
+              <path d="M29 5h6l1.4 6.2 4.6 1.9 5.2-3.4 4.2 4.2-3.4 5.2 1.9 4.6L55 25v6l-6.1 1.4-1.9 4.6 3.4 5.2-4.2 4.2-5.2-3.4-4.6 1.9L35 51h-6l-1.4-6.1-4.6-1.9-5.2 3.4-4.2-4.2 3.4-5.2-1.9-4.6L9 31v-6l6.1-1.4 1.9-4.6-3.4-5.2 4.2-4.2 5.2 3.4 4.6-1.9L29 5zm3 15a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm0 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/>
+            </g>
+            <circle cx="32" cy="32" r="3" fill="#0b1620"/>
+          </svg>
+          <div class="brand-text">
+            <h1>Aetherhaven</h1>
+            <p>City Operations Bureau <span>·</span> Est. 1887</p>
+          </div>
+        </div>
+
+        <div class="time-dock">
+          <button class="time-chip" id="time-chip" title="Time of day" aria-expanded="false">
+            <span class="time-icon" id="time-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></g></svg>
+            </span>
+            <span class="time-readout" id="clock-readout">17:33</span>
+            <span class="time-period" id="period-label">Golden Hour</span>
+            <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <div class="popover time-panel" id="time-panel" hidden>
+            <div class="popover-title">Sky Schedule</div>
+            <div class="preset-times" id="time-presets">
+              <button data-time="dawn"><span>Dawn</span><small>06:06</small></button>
+              <button data-time="noon"><span>Noon</span><small>12:30</small></button>
+              <button data-time="golden"><span>Golden</span><small>17:33</small></button>
+              <button data-time="dusk"><span>Dusk</span><small>19:15</small></button>
+              <button data-time="night"><span>Night</span><small>23:00</small></button>
+            </div>
+            <label class="switch-row">
+              <span><b>Auto day cycle</b><small>Drifts slowly through the sky schedule</small></span>
+              <input type="checkbox" id="auto-time-toggle"><i class="switch"></i>
+            </label>
+          </div>
+        </div>
+
+        <nav class="top-actions" aria-label="Primary controls">
+          <button class="tb-btn primary" id="btn-tour" title="Cinematic grand tour (T)">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3L12 2z" fill="currentColor"/></svg>
+            <span>Grand Tour</span>
+          </button>
+          <button class="tb-btn toggle labels-toggle" id="btn-labels" title="District labels (L)">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 5h10l6 7-6 7H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="12" r="1.6" fill="currentColor"/></svg>
+            <span>Labels</span>
+          </button>
+          <button class="tb-btn toggle routes-toggle" id="btn-routes" title="Transport routes (R)">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 19c0-7 4-11 14-12M14 3l5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="19" r="2" fill="currentColor"/></svg>
+            <span>Routes</span>
+          </button>
+          <button class="tb-btn toggle" id="btn-sound" title="Ambient sound (M)">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave1" d="M16 8.5c1.4 1 2.2 2.2 2.2 3.5s-.8 2.5-2.2 3.5M18.7 6c2.1 1.5 3.3 3.5 3.3 6s-1.2 4.5-3.3 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="mute-x" d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Sound</span>
+          </button>
+          <button class="tb-btn icon-only" id="btn-help" title="Field guide & shortcuts (?)" aria-label="Help">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.4 9.2a2.7 2.7 0 1 1 4.3 2.2c-1 .7-1.7 1.2-1.7 2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Left: Logistics -->
+      <aside class="panel left-panel" id="ops-panel">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Real-time ledger</span>
+            <h2>City Logistics</h2>
+          </div>
+          <span class="live-dot" title="Simulation running"></span>
+          <button class="collapse-btn" data-collapse="ops-panel" title="Collapse panel" aria-label="Collapse logistics panel">
+            <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+        </div>
+        <div class="panel-body">
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="stat-label">Cargo Moved</span>
+              <span class="stat-value" id="stat-units">0</span>
+              <span class="stat-unit">units</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Deliveries</span>
+              <span class="stat-value" id="stat-jobs">0</span>
+              <span class="stat-unit">shipments</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Trade Credits</span>
+              <span class="stat-value" id="stat-credits">0</span>
+              <span class="stat-unit">crowns</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Throughput</span>
+              <span class="stat-value" id="stat-throughput">0.0</span>
+              <span class="stat-unit">units / min</span>
+            </div>
+          </div>
+
+          <div class="spark-wrap">
+            <canvas id="throughput-spark" width="540" height="84"></canvas>
+            <span class="spark-label">Live flow · 30 s</span>
+          </div>
+
+          <div class="section-title"><span>Commodity reserves</span><em>all depots</em></div>
+          <div class="commodity-list" id="commodity-list"></div>
+
+          <div class="section-title"><span>Freight by mode</span><em>completed</em></div>
+          <div class="mode-grid" id="mode-grid"></div>
+
+          <div class="fleet-line" id="fleet-line">Assembling fleet telemetry…</div>
+        </div>
+      </aside>
+
+      <!-- Right: Feed + Inspector -->
+      <aside class="panel right-panel" id="feed-panel">
+        <section class="inspector" id="inspector" hidden>
+          <div class="panel-head inspector-head">
+            <div>
+              <span class="eyebrow" id="insp-kicker">Selection</span>
+              <h2 id="insp-title">—</h2>
+            </div>
+            <span class="tag" id="insp-tag">—</span>
+          </div>
+          <div class="panel-body">
+            <p class="insp-sub" id="insp-sub"></p>
+            <div class="insp-rows" id="insp-rows"></div>
+            <div class="insp-actions" id="insp-actions"></div>
+          </div>
+        </section>
+        <div class="panel-head feed-head">
+          <div>
+            <span class="eyebrow">From the wire</span>
+            <h2>Live Operations</h2>
+          </div>
+          <span class="live-pill"><i></i>LIVE</span>
+          <button class="collapse-btn" data-collapse="feed-panel" title="Collapse panel" aria-label="Collapse operations panel">
+            <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+        </div>
+        <div class="panel-body feed-body">
+          <ul class="event-feed" id="event-feed"></ul>
+        </div>
+      </aside>
+
+      <!-- Bottom: camera presets + simulation -->
+      <footer class="bottom-area" id="bottom-area">
+        <div class="sim-bar" id="sim-bar">
+          <button class="sim-play" id="btn-pause" title="Pause / resume (Space)" aria-label="Pause simulation">
+            <svg class="ico-pause" viewBox="0 0 24 24" width="15" height="15"><rect x="6" y="5" width="4.4" height="14" rx="1" fill="currentColor"/><rect x="13.6" y="5" width="4.4" height="14" rx="1" fill="currentColor"/></svg>
+            <svg class="ico-play" viewBox="0 0 24 24" width="15" height="15"><path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg>
+          </button>
+          <span class="sim-state" id="sim-state">RUNNING</span>
+          <div class="speed-group" id="speed-group" role="group" aria-label="Simulation speed">
+            <button data-speed="1" class="active">1×</button>
+            <button data-speed="2">2×</button>
+            <button data-speed="4">4×</button>
+          </div>
+          <span class="sim-divider"></span>
+          <span class="sim-hint">Drag to orbit <i>·</i> Scroll to zoom <i>·</i> Click the city to inspect</span>
+        </div>
+        <div class="preset-bar" id="preset-bar" role="tablist" aria-label="Camera views">
+          <button class="preset active" data-district="overview"><span class="p-num">00</span><span class="p-name">Overview</span></button>
+          <button class="preset" data-district="citadel"><span class="p-num">01</span><span class="p-name">Citadel</span></button>
+          <button class="preset" data-district="grandCentral"><span class="p-num">02</span><span class="p-name">Grand Central</span></button>
+          <button class="preset" data-district="shipyard"><span class="p-num">03</span><span class="p-name">Shipyard</span></button>
+          <button class="preset" data-district="cargoYard"><span class="p-num">04</span><span class="p-name">Freight Yards</span></button>
+          <button class="preset" data-district="foundry"><span class="p-num">05</span><span class="p-name">Foundry</span></button>
+          <button class="preset" data-district="terraces"><span class="p-num">06</span><span class="p-name">Terraces</span></button>
+          <button class="preset" data-district="aerie"><span class="p-num">07</span><span class="p-name">Aerie Gardens</span></button>
+          <button class="preset" data-district="observatory"><span class="p-num">08</span><span class="p-name">Observatory</span></button>
+        </div>
+      </footer>
+
+      <!-- Minimap -->
+      <div class="minimap-shell" id="minimap-shell">
+        <div class="minimap-head"><span>Skygrid</span><em id="minimap-wind">WNW 4 kt</em></div>
+        <canvas id="minimap" width="360" height="360" aria-label="City minimap"></canvas>
+        <div class="minimap-legend">
+          <span><i class="lg rail"></i>Rail</span>
+          <span><i class="lg air"></i>Air</span>
+          <span><i class="lg road"></i>Road</span>
+        </div>
+      </div>
+
+      <div class="photo-hint" id="photo-hint">Press <b>H</b> to restore the interface</div>
+    </div>
+
+    <!-- Tour overlay -->
+    <div id="tour-ui">
+      <div class="letterbox top"></div>
+      <div class="letterbox bottom"></div>
+      <div class="tour-topline">
+        <span class="tour-brand">Aetherhaven <i>·</i> Grand Tour</span>
+        <button class="tour-exit" id="btn-tour-exit">Exit Tour <kbd>Esc</kbd></button>
+      </div>
+      <div class="tour-caption" id="tour-caption">
+        <span class="tour-index" id="tour-index">01 / 10</span>
+        <h2 id="tour-title">Aetherhaven</h2>
+        <p id="tour-blurb">The Cogbound City in the Clouds.</p>
+      </div>
+      <div class="tour-progress"><i id="tour-progress-fill"></i></div>
+    </div>
+
+    <div id="tooltip" role="status"></div>
+
+    <!-- Help / field guide modal -->
+    <div id="modal" class="modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+        <span class="eyebrow">Field Guide</span>
+        <h2 id="modal-title">Welcome to Aetherhaven</h2>
+        <p class="modal-lead">A brass-and-stone city adrift above the cloud sea. Everything you see is simulated live: factories produce, depots rebalance, hauliers find routes, trains hold their blocks, airships work the sky lanes, and gulls wheel around the spires.</p>
+        <div class="modal-grid">
+          <div>
+            <h3>Navigation</h3>
+            <ul class="key-list">
+              <li><span>Orbit camera</span><kbd>Left-drag</kbd></li>
+              <li><span>Pan</span><kbd>Right-drag</kbd></li>
+              <li><span>Zoom</span><kbd>Scroll</kbd></li>
+              <li><span>Inspect anything</span><kbd>Click</kbd></li>
+              <li><span>Follow a train or airship</span><kbd>Inspector → Follow</kbd></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Shortcuts</h3>
+            <ul class="key-list">
+              <li><span>Grand Tour</span><kbd>T</kbd></li>
+              <li><span>District views</span><kbd>1</kbd>–<kbd>8</kbd> / <kbd>0</kbd></li>
+              <li><span>Pause / resume</span><kbd>Space</kbd></li>
+              <li><span>Sim speed</span><kbd>+</kbd> / <kbd>−</kbd></li>
+              <li><span>Labels / Routes</span><kbd>L</kbd> / <kbd>R</kbd></li>
+              <li><span>Hide interface</span><kbd>H</kbd></li>
+            </ul>
+          </div>
+        </div>
+        <div class="modal-note">
+          <b>What to watch:</b> the Freight train loads real rail jobs at West Freight Depot, cargo airships balance the four moorings, and the city’s clock tower, windmill, cranes and lift turbines never stop.
+        </div>
+        <div class="quality-row">
+          <div><b>Render quality</b><small>Bloom, shadows and resolution scale. Auto adapts to your GPU.</small></div>
+          <div class="quality-opts" id="quality-opts">
+            <button data-quality="auto">Auto</button>
+            <button data-quality="low">Low</button>
+            <button data-quality="medium">Medium</button>
+            <button data-quality="high">High</button>
+            <button data-quality="ultra">Ultra</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="tb-btn primary" id="modal-tour-btn">Begin Grand Tour</button>
+          <button class="tb-btn" id="modal-explore-btn">Explore Freely</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading">
+      <div class="loading-sky"></div>
+      <div class="loading-content">
+        <svg class="loading-gear" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
+          <circle cx="60" cy="60" r="45" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6" opacity=".55"/>
+          <g class="loading-gear-teeth" fill="currentColor">
+            <path d="M55 6h10l2.4 11 8.2 3.4 9.2-6 7.4 7.4-6 9.2 3.4 8.2 11 2.4v10l-11 2.4-3.4 8.2 6 9.2-7.4 7.4-9.2-6-8.2 3.4-2.4 11H55l-2.4-11-8.2-3.4-9.2 6-7.4-7.4 6-9.2-3.4-8.2-11-2.4V55l11-2.4 3.4-8.2-6-9.2 7.4-7.4 9.2 6 8.2-3.4L55 6zm5 27a22 22 0 1 0 0 44 22 22 0 0 0 0-44z"/>
+          </g>
+          <circle cx="60" cy="60" r="9" fill="#0d1b24"/>
+        </svg>
+        <span class="loading-eyebrow">Her Majesty’s Aerial Survey</span>
+        <h1>Aetherhaven</h1>
+        <p class="loading-sub">The Cogbound City in the Clouds</p>
+        <div class="loading-bar"><i id="loading-fill"></i></div>
+        <div class="loading-row">
+          <span id="loading-step">Winding the mainspring…</span>
+          <span id="loading-pct">0%</span>
+        </div>
+      </div>
+      <div class="loading-foot">Steam pressure nominal <i>·</i> Aether reserves stable <i>·</i> Sky lanes clear</div>
+    </div>
+
+    <div id="fatal" hidden>
+      <h2>Aetherhaven could not start</h2>
+      <p id="fatal-msg"></p>
+    </div>
+  </div>
+
+  <script src="./dist/bundle.js" defer></script>
+</body>
+</html>
