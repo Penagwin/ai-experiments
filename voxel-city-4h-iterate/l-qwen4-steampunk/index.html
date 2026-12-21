@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Aetherhold — Steampunk Voxel Sky City</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #0b0e14;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  #scene { display: block; width: 100vw; height: 100vh; }
+  #loading {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, #1c2333 0%, #0b0e14 75%);
+    color: #d8b46a; transition: opacity 0.8s ease;
+  }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+  #loading h1 {
+    font-size: 42px; letter-spacing: 10px; margin: 0 0 6px 0; font-weight: normal;
+    text-shadow: 0 0 24px rgba(216,180,106,0.35);
+  }
+  #loading .sub { color: #8a93a6; font-style: italic; margin-bottom: 28px; letter-spacing: 2px; }
+  #loading .bar { width: 260px; height: 4px; background: #2a3040; border-radius: 2px; overflow: hidden; }
+  #loading .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #8a6b2f, #e8c877); transition: width 0.3s; }
+  #loading .step { margin-top: 14px; color: #6d7688; font-size: 13px; letter-spacing: 1px; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./lib/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="loading">
+  <h1>AETHERHOLD</h1>
+  <div class="sub">a steampunk voxel city above the clouds</div>
+  <div class="bar"><div id="loadbar"></div></div>
+  <div class="step" id="loadstep">warming the boilers…</div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
