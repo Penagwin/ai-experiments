@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voxel City in the Clouds — Steampunk Skyline</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header id="hud-header">
+      <h1>Voxel City in the Clouds</h1>
+      <p class="subtitle">Steampunk Skyline · Brass &amp; Steam</p>
+    </header>
+
+    <aside id="stats" class="panel" aria-label="City telemetry"></aside>
+    <section id="controls" class="panel" aria-label="City controls"></section>
+    <div id="ticker" class="panel" aria-label="Shipment ticker" aria-live="polite"></div>
+
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+    <div id="loading" class="loading" role="status" aria-live="polite">
+      <div class="loading-gear" aria-hidden="true">⚙</div>
+      <p>Raising the city…</p>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
