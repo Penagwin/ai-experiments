@@ -1,0 +1,1 @@
+import{$n as e}from"./index-yq8VV9xE.js";var t=e({hm:()=>n}),n=e=>{let t=(e%24+24)%24+1e-6,n=Math.floor(t);return`${String(n).padStart(2,`0`)}:${String(Math.floor((t-n)*60)).padStart(2,`0`)}`};export{n,t};
