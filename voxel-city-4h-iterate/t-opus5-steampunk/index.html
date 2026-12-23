@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Aetheria Prime — a steampunk city in the clouds</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%231b1713'/><g fill='%23c9a227'><circle cx='16' cy='16' r='6.5'/><g><rect x='14' y='2' width='4' height='6' rx='1'/><rect x='14' y='24' width='4' height='6' rx='1'/><rect x='2' y='14' width='6' height='4' rx='1'/><rect x='24' y='14' width='6' height='4' rx='1'/></g></g><circle cx='16' cy='16' r='3' fill='%231b1713'/></svg>">
+<style>
+  :root {
+    --brass: #c9a227; --brass-dim: #8a6f1c; --ink: #f0e6d2; --panel: rgba(18,16,20,0.74);
+    --panel-edge: rgba(201,162,39,0.38); --accent: #6ff0ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #05070c; color: var(--ink);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; -webkit-font-smoothing: antialiased; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* ---------- loading ---------- */
+  #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, #1b2435 0%, #080b12 60%, #04060a 100%); z-index: 100; transition: opacity .9s ease; }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loader h1 { font-size: clamp(22px, 4.2vw, 46px); letter-spacing: .34em; margin: 0 0 6px; font-weight: 400;
+    color: var(--brass); text-shadow: 0 0 26px rgba(201,162,39,.35); }
+  #loader h2 { font-size: clamp(9px, 1.4vw, 13px); letter-spacing: .5em; margin: 0 0 40px; opacity: .55; font-weight: 400; text-transform: uppercase; }
+  #bar { width: min(540px, 76vw); height: 3px; background: rgba(255,255,255,.08); overflow: hidden; border-radius: 2px; }
+  #bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brass-dim), var(--brass), var(--accent));
+    transition: width .22s ease; box-shadow: 0 0 14px rgba(201,162,39,.55); }
+  #phase { margin-top: 14px; font-size: 11px; letter-spacing: .22em; opacity: .62; height: 15px; text-transform: uppercase; }
+  #cog { width: 72px; height: 72px; margin-bottom: 26px; animation: spin 7s linear infinite; opacity: .8; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loadnote { position: absolute; bottom: 22px; font-size: 10px; letter-spacing: .18em; opacity: .32; }
+
+  /* ---------- hud ---------- */
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 3px;
+    backdrop-filter: blur(9px) saturate(1.2); padding: 9px 11px; font-size: 11px; line-height: 1.55;
+    box-shadow: 0 10px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05); }
+  .panel h3 { margin: 0 0 6px; font-size: 9.5px; letter-spacing: .26em; color: var(--brass); font-weight: 400; text-transform: uppercase; }
+  #hud-top { top: 12px; left: 12px; min-width: 220px; }
+  #hud-stats { top: 12px; right: 12px; min-width: 196px; text-align: right; }
+  #hud-log { bottom: 12px; left: 12px; width: 356px; max-height: 190px; overflow: hidden; }
+  #hud-help { bottom: 12px; right: 12px; max-width: 290px; }
+  #hud-econ { top: 128px; right: 12px; min-width: 196px; display: none; }
+  #hud-sel { bottom: 214px; left: 12px; width: 356px; display: none; }
+  .row { display: flex; justify-content: space-between; gap: 14px; white-space: nowrap; }
+  .row span:last-child { color: #fff; }
+  .dim { opacity: .55; }
+  .good { color: #8ee89b; } .warn { color: #ffd08a; } .bad { color: #ff9a8a; }
+  .bigclock { font-size: 24px; letter-spacing: .09em; color: #fff; line-height: 1.1; }
+  .sub { font-size: 10px; opacity: .6; letter-spacing: .18em; text-transform: uppercase; }
+  #log-lines div { opacity: .9; animation: fadein .35s ease; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @keyframes fadein { from { opacity: 0; transform: translateX(-7px);} }
+  kbd { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 3px;
+    padding: 0 4px; font-size: 10px; font-family: inherit; }
+  #hud-help .row { justify-content: flex-start; gap: 8px; }
+  .bar { height: 3px; background: rgba(255,255,255,.12); margin: 2px 0 5px; border-radius: 2px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--brass); }
+  #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    box-shadow: inset 0 0 220px rgba(0,0,0,.55); }
+  #toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 20;
+    background: var(--panel); border: 1px solid var(--panel-edge); padding: 7px 16px; border-radius: 3px;
+    font-size: 11px; letter-spacing: .2em; opacity: 0; transition: opacity .3s; text-transform: uppercase; }
+  #toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+  #err { position: fixed; inset: auto 12px 12px 12px; z-index: 300; background: #2a0f12; border: 1px solid #a33;
+    color: #ffd7d7; padding: 10px 14px; font-size: 11px; white-space: pre-wrap; max-height: 40vh; overflow: auto; display: none; }
+</style>
+  <script type="module" crossorigin src="./assets/index-3qLlDtcF.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<div id="vignette"></div>
+
+<div id="loader">
+  <svg id="cog" viewBox="0 0 100 100" fill="none" stroke="#c9a227" stroke-width="3">
+    <circle cx="50" cy="50" r="20"/><circle cx="50" cy="50" r="9"/>
+    <g stroke-width="7">
+      <path d="M50 18V4M50 96V82M18 50H4M96 50H82M27 27 17 17M83 83 73 73M73 27 83 17M17 83 27 73"/>
+    </g>
+  </svg>
+  <h1>AETHERIA PRIME</h1>
+  <h2>a steampunk city in the clouds</h2>
+  <div id="bar"><div></div></div>
+  <div id="phase">waking the boilers…</div>
+  <div id="loadnote">drag to orbit · scroll to zoom · press H for controls</div>
+</div>
+
+<div id="toast"></div>
+<div id="err"></div>
+
+<div class="panel hidden" id="hud-top">
+  <h3>Aetheria Prime</h3>
+  <div class="bigclock" id="clock">06:00</div>
+  <div class="sub" id="daylabel">day 1 · dawn</div>
+  <div style="height:7px"></div>
+  <div class="row"><span class="dim">weather</span><span id="w-state">fair</span></div>
+  <div class="row"><span class="dim">wind</span><span id="w-wind">5 kn</span></div>
+  <div class="row"><span class="dim">citizens</span><span id="s-pop">0</span></div>
+  <div class="row"><span class="dim">in transit</span><span id="s-transit">0</span></div>
+</div>
+
+<div class="panel hidden" id="hud-stats">
+  <h3>Works</h3>
+  <div class="row"><span class="dim">fps</span><span id="s-fps">—</span></div>
+  <div class="row"><span class="dim">draws</span><span id="s-draws">—</span></div>
+  <div class="row"><span class="dim">tris</span><span id="s-tris">—</span></div>
+  <div class="row"><span class="dim">trains</span><span id="s-trains">—</span></div>
+  <div class="row"><span class="dim">airships</span><span id="s-ships">—</span></div>
+  <div class="row"><span class="dim">carts</span><span id="s-carts">—</span></div>
+  <div class="row"><span class="dim">birds</span><span id="s-birds">—</span></div>
+  <div class="row"><span class="dim">cargo moved</span><span id="s-cargo">—</span></div>
+</div>
+
+<div class="panel hidden" id="hud-econ">
+  <h3>Logistics</h3>
+  <div id="econ-lines"></div>
+</div>
+
+<div class="panel hidden" id="hud-sel"><h3>Selected</h3><div id="sel-body"></div></div>
+
+<div class="panel hidden" id="hud-log">
+  <h3>Dispatch</h3>
+  <div id="log-lines"></div>
+</div>
+
+<div class="panel hidden" id="hud-help">
+  <h3>Controls</h3>
+  <div class="row"><kbd>drag</kbd><span class="dim">orbit</span></div>
+  <div class="row"><kbd>right-drag</kbd><span class="dim">pan</span></div>
+  <div class="row"><kbd>wheel</kbd><span class="dim">zoom</span></div>
+  <div class="row"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span class="dim">orbit · fly · tour</span></div>
+  <div class="row"><kbd>WASD</kbd><span class="dim">move</span><kbd>shift</kbd><span class="dim">boost</span></div>
+  <div class="row"><kbd>T</kbd><span class="dim">ride a train</span><kbd>Y</kbd><span class="dim">ride an airship</span></div>
+  <div class="row"><kbd>P</kbd><span class="dim">follow a citizen</span><kbd>B</kbd><span class="dim">follow a bird</span></div>
+  <div class="row"><kbd>G</kbd><span class="dim">cycle weather</span><kbd>N</kbd><span class="dim">night</span></div>
+  <div class="row"><kbd>[ ]</kbd><span class="dim">time speed</span><kbd>space</kbd><span class="dim">pause</span></div>
+  <div class="row"><kbd>L</kbd><span class="dim">logistics</span><kbd>H</kbd><span class="dim">hide ui</span></div>
+  <div class="row"><kbd>click</kbd><span class="dim">inspect anything</span></div>
+</div>
+
+</body>
+</html>
