@@ -1,0 +1,1 @@
+import{n as e}from"./pirate-nest-D7JU-vn3.js";self.onmessage=()=>{try{let t=e(),n=[];for(let e of[t.craft,t.nest])for(let t in e)for(let r of e[t])n.push(r.position.buffer,r.normal.buffer,r.vdata.buffer,r.index.buffer);self.postMessage({r:t},[...new Set(n)])}catch(e){self.postMessage({err:String(e.stack||e)})}};
