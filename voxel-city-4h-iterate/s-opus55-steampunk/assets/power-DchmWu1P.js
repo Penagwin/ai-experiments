@@ -1,0 +1,15 @@
+import{G as e,H as t,I as n,T as r,at as i,m as a,mt as o}from"./index-DuVTNVws.js";import{S as s}from"./city-_hIb0Jwx.js";function c(c){let l=c.L,u=[];for(let e=0;e<l.lamps.length;e++){let t=l.lamps[e];!t||t.g===void 0||Math.hypot(t.x,t.z)>400||u.push({x:t.x,y:t.y+(t.prop?.06:0),z:t.z,s:t.prop?.86:1.05,g:Math.max(0,Math.min(3,t.g|0)),h:a(Math.floor(t.x*2),Math.floor(t.z*2),811),dim:0})}let d=u.length,f={level:1,glow:1,ok:1,brown:!1,phase:`normal`,t:0,lamps:d};if(c.powerGlow=1,c.powerOK=1,!d){c.power=f;return}let p=new r(1,1,1),m=new Float32Array(d),h=new Float32Array(u.map(e=>s[e.g])),g=new t(m,1);g.setUsage(n),p.setAttribute(`iDim`,g),p.setAttribute(`iTh`,new t(h,1));let _={uLights:{value:0},uT:{value:0}},v=new o({uniforms:_,vertexShader:`
+      attribute float iDim; attribute float iTh; uniform float uLights;
+      varying float vA; varying vec3 vN;
+      void main() {
+        vA = iDim * smoothstep(iTh - 0.035, iTh, uLights);
+        vN = normal;
+        gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+      }`,fragmentShader:`
+      varying float vA; varying vec3 vN;
+      void main() {
+        if (!(vA > 0.01)) discard;
+        // sooty glass with the faint orange of a mantle burning low
+        vec3 c = mix(vec3(0.05, 0.035, 0.022), vec3(0.16, 0.07, 0.02), 1.0 - vA);
+        gl_FragColor = vec4(c * (0.8 + 0.2 * abs(vN.y)), clamp(vA, 0.0, 0.96));
+      }`,transparent:!0,depthWrite:!1}),y=new e(p,v,d);y.name=`brownout-shutters`,y.frustumCulled=!1,y.renderOrder=1,y.visible=!1;let b=new i;u.forEach((e,t)=>{b.position.set(e.x,e.y,e.z),b.scale.setScalar(e.s),b.updateMatrix(),y.setMatrixAt(t,b.matrix)}),c.anim.group.add(y);let x=Math.random;c.anim.add((e,t,n)=>{let r=t.economy,i=r?r.powerLevel??1:1;f.level=i;let a=Math.min(.1,t.time&&t.time.realDt?t.time.realDt:e);if(!f.brown&&i<.7)f.brown=!0,f.phase=`flicker`,f.t=0;else if(f.brown&&i>.9){f.brown=!1,f.phase=`restore`,f.t=0;for(let e of u)e.back=e.g*1.3+e.h*.9}f.t+=a,f.acc=(f.acc||0)+a;let o=f.acc>.075;if(o&&(f.acc=0),c.powerOK+=(+!f.brown-c.powerOK)*Math.min(1,a*(f.brown?3:.8)),_.uLights.value=(t.env.lights||0)*.8,f.phase===`normal`){y.visible=!1,c.powerGlow=1,f.glow=1;return}y.visible=!0;let s=Math.min(1,Math.max(0,(.7-i)/.35)),l=0;for(let e=0;e<d;e++){let t=u[e],r;if(f.phase===`flicker`){let e=Math.min(1,f.t/4);r=o?x()<.35+.4*e?.92:x()<.5?0:.5:t.dim}else if(f.phase===`dim`){let e=.5+.3*s+(t.h-.5)*.2;r=t.h>.93?.95:t.h<.05?o?x()<.18?.92:e*(.7+.3*x()):t.dim:e+Math.sin(n*7+t.h*40)*.03}else{let e=f.t-t.back;r=e<0?t.dim:e<.6?o?x()<.5?.85:0:t.dim:0}t.dim=r,m[e]=r,l+=r}if(g.needsUpdate=!0,f.glow=c.powerGlow=1-l/d*.75,f.phase===`flicker`&&f.t>4&&(f.phase=`dim`),f.phase===`restore`&&f.t>3*1.3+.9+.7){f.phase=`normal`;for(let e of u)e.dim=0;m.fill(0),g.needsUpdate=!0,y.visible=!1,c.powerGlow=1}}),c.power=f}export{c as buildPower};
