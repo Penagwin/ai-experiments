@@ -1,0 +1,1 @@
+import{n as e}from"./city-mesh-RVwv98sh.js";self.onmessage=t=>{let{id:n,o:r}=t.data;try{let t=e(r),i=[];for(let e of t.lods)i.push(e.position.buffer,e.normal.buffer,e.vdata.buffer,e.index.buffer);for(let e of t.shadow)i.push(e.position.buffer,e.index.buffer);self.postMessage({id:n,r:t},i)}catch(e){self.postMessage({id:n,err:String(e.stack||e)})}};

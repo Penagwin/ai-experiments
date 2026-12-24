@@ -1,0 +1,92 @@
+import{At as e,Ct as t,Dt as n,Ot as r,Tt as i,br as a,or as o}from"./index-C-m_hp0I.js";import{r as s}from"./vapour-CYc3OpcT.js";var c=a({GUST:()=>l,LEAF_LIGHT:()=>_,TREE:()=>6,floraMaterial:()=>g,sprayMaterial:()=>y}),l=`
+float nbGust(vec2 p, vec2 wd){ float s=dot(p,wd), c=dot(p,vec2(-wd.y,wd.x)); float a=sin(s*.052-uTime*.62+sin(c*.034+uTime*.05)*1.6), b=sin(s*.121-uTime*1.21+c*.047+1.3+sin(c*.083)*1.1); return smoothstep(-.35,1.35,a+.42*b); }
+`,u=e=>`(${e}>=${i.grass}&&${e}<=${i.moss}||${e}>=${i.leaf}&&${e}<=${i.hay})`,d=(e,t,n)=>`
+{ vec3 ob=vec3(0.); mat3 im=mat3(modelMatrix);
+#ifdef USE_BATCHING
+  ob=batchingMatrix[3].xyz; im=im*mat3(batchingMatrix);
+#endif
+  vec3 wo=(modelMatrix*vec4(ob,1.)).xyz; vec2 wd=normalize(uWind.xz+1e-4); float ws=length(uWind.xz)+uWind.y*2.; vec3 at=wo+im*transformed;
+  float g=nbGust(at.xz,wd), pw=clamp(.12+ws*.15,.12,2.1), hy=max(transformed.y,0.);
+  // the stem gives way slowly, the boughs swing on it, each with its own time
+  float ln=pow(hy*.2,1.35)*${n?`(fw>.5?${e.toFixed(3)}:${u(`int(vdata.x+.5)`)}?1.3:0.)`:e.toFixed(3)}*pw*(.18+1.15*g+.22*sin(uTime*1.25+wo.x*.31+wo.z*.27));
+  vec3 mv=vec3(wd.x,0.,wd.y)*ln;
+  ${t?`float ou=length(transformed.xz), q=dot(floor(transformed*.55+.5),vec3(1.7,2.9,2.3))+wo.x; float bo=.018*min(ou,5.)*pw*(.4+1.3*g)*step(1.2,hy)${n?`*step(.5,fw)`:``};
+  mv+=vec3(sin(uTime*1.9+q),.55*sin(uTime*2.3+q*1.7),cos(uTime*1.7+q*1.3))*bo; vGust=g*min(pw,1.3);`:``}
+  transformed+=(mv*im)/max(dot(im[0],im[0]),1e-4);
+}
+`,f=e=>e.thin?`#ifdef USE_BATCHING
+  float q=getIndirectIndex(gl_DrawID), h=fract(q*.61803399), R=uThin.x*(.34+.58*h); thin=1.-smoothstep(R*.86,R,distance((modelMatrix*vec4(batchingMatrix[3].xyz,1.)).xyz,cameraPosition));
+  #endif
+  transformed*=vec3(.4+.6*thin,thin,.4+.6*thin); if(thin>0.)`:``,p=`
+  else if(vM.z>0&&vM.z<16&&(pat==${n.PLANK}||pat==${n.PLAIN})){ // bark
+    float h=L.y; vec2 b=top?uv:vec2(uv.x,h); vec4 f1=texture2D(tCNoise,vec2(b.x*1.35+seed*.13,b.y*.17)), f2=texture2D(tCNoise,vec2(b.x*.33+seed*.31,b.y*.21+.4)); float fb=FD(.2); tone=1.; tl=vec2(0.); ro=.93; vec3 base=P0.rgb;
+    if(vM.z==1){ float r=smoothstep(.25,.75,f1.r*.65+f1.b*.35); base=vec3(.135,.098,.066); tone=mix(1.,.52+.86*r,fb); tl.x+=(r-.5)*.9*fb; base=mix(base,vec3(.16,.15,.115),f2.r*.7); }
+    else if(vM.z==2){ vec2 q=vec2(b.x*2.3+seed,h*8.); ivec2 c=ivec2(floor(q)); float d=nbh2(c+int(seed)*3), k=step(.80,d)*step(abs(fract(q.y)-.5),.30)*step(abs(fract(q.x)-.5),.5*fract(d*37.)); float ft=smoothstep(1.7,.1,h+(f1.r-.5)*2.2); base=mix(vec3(.60,.575,.52),vec3(.66,.58,.49),f2.g); base=mix(base,vec3(.045,.04,.038),max(k*FD(.12)*.9+(1.-FD(.12))*.10,ft*.85)); }
+    else if(vM.z==3){ vec2 q=floor(vec2(b.x*8.,h*5.)+.001)/vec2(8.,5.); float d=texture2D(tCNoise,vec2(q.x*.31+seed*.17,q.y*.19)).r*.8+nbh2(ivec2(q*41.)+int(seed))*.2; base=d<.42?vec3(.20,.165,.115):d<.52?vec3(.29,.265,.17):d<.66?vec3(.43,.40,.285):vec3(.245,.255,.155); base=mix(vec3(.31,.28,.19),base,FD(.6)); base=mix(base,vec3(.15,.12,.085),smoothstep(1.8,0.,h)*.65); tone=mix(1.,.9+.2*f1.b,fb); }
+    else if(vM.z==4){ float r=smoothstep(.3,.7,f1.g*.5+f2.r*.6), up=smoothstep(2.2,5.5,h); base=mix(vec3(.15,.11,.085),vec3(.36,.165,.075),up); tone=mix(1.,.62+.7*r,fb); tl.x+=(r-.5)*.7*fb; }
+    else if(vM.z==5){ float r=f1.b, rg=smoothstep(.30,.5,abs(fract(h*3.2+f2.r)-.5)); base=mix(vec3(.17,.135,.11),vec3(.215,.18,.145),f2.r); tone=mix(1.,.80+.34*r-.16*rg*FD(.25),fb); }
+    else { base=vec3(.27,.245,.215); tone=mix(1.,.62+.7*f1.r,fb); tl.x+=(f1.r-.5)*.8*fb; }
+    base=mix(base,vec3(.095,.125,.04),smoothstep(.55,.75,f2.g)*smoothstep(1.5,.15,h)*.65); alb=base; }
+`,m=`
+vec3 nbLeaf(vec3 tc, float tn, float rem, float hu){ float in1=smoothstep(.72,.12,tn+hu*.35); vec3 c=mix(tc,vec3(.085,.135,.032),rem*in1); float lu=dot(c,vec3(.3,.55,.15)); c=max(mix(vec3(lu),c,1.12),0.); return c*mix(vec3(.50,.54,.58),vec3(1.42,1.30,.96),tn*.86+hu*.14); }
+`;function h(e,t){let r=e.onBeforeCompile,a=e.customProgramCacheKey?.bind(e);return e.onBeforeCompile=(a,o)=>{r.call(e,a,o),a.vertexShader=a.vertexShader.replace(/#define NB_SWAY .*\n/,``);let s=(e,t,n)=>{let r=a[e].replace(t,n);r===a[e]&&console.warn(`flora: the voxel material has changed, not found:`,String(t).slice(0,60)),a[e]=r};s(`vertexShader`,`#include <common>`,`#include <common>
+varying vec2 vLf; varying float vGust;
+uniform float uTime; uniform vec3 uWind;
+`+(t.thin?`uniform vec2 uThin;
+`:``)+l),t.thin&&(a.uniforms.uThin=t.thin),s(`vertexShader`,`#include <project_vertex>`,`{ float thin=1., fw=floor(vdata.w+.5), tn=floor(fw/16.), rk=(fw-tn*16.+.5)/16.; vLf=vec2(tn/14.,rk); vGust=0.; vec3 av=abs(vNL); ${t.thin?``:`if(fw>.5)`} vNL=av.x>=max(av.y,av.z)?vec3(sign(vNL.x),0.,0.):av.y>=av.z?vec3(0.,sign(vNL.y),0.):vec3(0.,0.,sign(vNL.z));
+          #ifdef USE_BATCHING_COLOR
+          float r0=vColor.r; r0-=100.*step(99.5,r0); if(tn>.5&&rk<floor(r0*.1+.0005)/9.) transformed=vec3(0.); else
+          #endif
+          {
+          ${f(t)}
+          ${d(t.sway,t.leaf,t.crops)} }
+        }
+        #include <project_vertex>`),s(`fragmentShader`,`void main() {`,`varying vec2 vLf; varying float vGust;
+${m}
+void main() {`),s(`fragmentShader`,`alb*=mix(vColor.rgb,vec3(1.),step(.001,P1.w));`,`{ vec3 tc=vColor.rgb; float turn=step(99.5,tc.r); tc.r-=100.*turn; float gone=floor(tc.r*.1+.0005); tc.r-=10.*gone; float rem=floor(tc.g*.1+.0005); tc.g-=10.*rem;
+      if(pat==${n.LEAF}&&turn>.5){ float tn=vLf.x; bool pet=vM.x>=${i.flower_red}&&vM.x<=${i.flower_white}||vM.x==${i.blossom}, own=pet&&(tn<.01||(vM.x==${i.flower_white}||vM.x==${i.blossom}?uYear.x>.35||uYear.y>.6:uYear.y+uYear.z>.4));
+        if(own&&tn<.01) alb=mix(alb,vec3(.105,.085,.05),smoothstep(.35,.8,uYear.w)); // a bed in winter
+        if(own&&(tn>.01||uYear.w<.35)){ float nr=1.-smoothstep(.10,.26,px/unit); if(nr>0.){ vec2 g=uv/unit; float h=nbh2(ivec2(floor(g))+sd); vec2 q=(floor(fract(g)*13.)+.5)/13.-.5; float r=length(q), k=r-(.36+.11*cos(atan(q.y,q.x)*5.+h*6.3)); // a blossom: five petals round a yellow eye, leaves in the corners
+          vec3 fl=r<.12?vec3(.80,.52,.07):alb*(.72+1.05*r)*(.92+.2*h); alb=mix(alb,k>0.?vec3(.085,.14,.035)*(.7+.6*h):fl,nr); } }
+        if(!own){ if(tn>1.03) tn=.7; if(vLf.x<.01) tn=clamp(dot(P0.rgb,vec3(.35,.5,.15))*2.6+.12,.1,1.); float hu=nbh3(ivec3(floor(L*1.6))+int(seed)); alb=nbLeaf(tc,tn,rem/9.,hu); alb*=1.+.16*vGust*smoothstep(.3,.9,tn); nbTrans*=.55+.6*tn; } }
+      ${p}
+      else if(turn<.5&&pat!=${n.PLANK}&&pat!=${n.PLAIN}){ alb*=mix(tc,vec3(1.),step(.001,P1.w)); if(${u(`vM.x`)}) alb*=1.+.30*vGust*clamp(vLoc.y*1.6,0.,1.); } }`)},e.customProgramCacheKey=()=>`flora|${+!!t.leaf}|${+!!t.crops}|${t.sway}|${+!!t.thin}|`+(a?a():``),e}var g=(e,{sway:t=.17,leaf:n=!0,thin:r,material:i,...a}={})=>h(i||e.makeVoxMat(a),{sway:t,leaf:n,thin:r}),_=`
+#include <common>
+${t}${s}${e}
+uniform vec3 uSunI; varying vec3 vHaze;
+vec3 leafLight(vec3 p, vec3 n, float ao, float thr, vec3 alb){
+  vec2 oc=nbSkyVis(p,n); float a=ao*oc.y, ad=mix(a,sqrt(a),uAtm[0].w), nl=dot(n,uAtm[0].xyz); vec3 S=uSunI*.3183, l;
+  alb*=1.-.45*uWet*oc.x*.5; float sn=uSnow>.01?smoothstep(.30,.75,n.y)*oc.x*smoothstep(.12,.7,uSnow)*.92:0.; alb=mix(alb,vec3(.84,.88,.94),sn);
+  float bk=max(0.,.30-.80*dot(n.xz,uAtm[0].xz))*(1.-.5*abs(n.y))+max(0.,-n.y)*.55, bg=0.; vec4 bn=nbSunny(p,n);
+  if(bn.w>0.){ float dn=.5-.5*n.y, hf=exp(-max(p.y-bn.z,0.)*.075); bk=mix(bk,bk*.3+min(bn.y,1.4)*(.7+.3*dn),bn.w); bg=bn.w*dn*(bn.x*hf-.5*max(uAtm[0].y,0.)); }
+  vec3 am=(nbAmbient(n)+vec3(.48,.56,.73)*uAtm[7].w*(.55+.45*n.y))*ad; l=max(am+S*(vec3(1.,.80,.58)*(bk*.125)+vec3(.50,.43,.33)*bg)*(ad*(1.-uAtm[2].w)),am*.45);
+  if(S.r+S.g>1e-4) l+=S*sunAt(p+uAtm[0].xyz*.12)*cloudShadow(p)*(max(nl,0.)+thr*max(0.,-nl*.7+.3)*vec3(1.15,1.1,.55));
+  if(uLampRect.w>.004){ vec3 lc,ld; nbLamp(p,lc,ld); float w=dot(n,ld); l+=lc*(.3183*(1.-.6*sn))*(4.*max(w,0.)+.85+.35*w); }
+  vec4 f=nbFog(p); vHaze=f.rgb*f.a; return alb*l*(1.-f.a);
+}
+`,v=6;function y(e,t,n,i=.17){return new o({uniforms:{...e.G,uAtm:{value:r},...e.vapour.light,...t},vertexShader:`${_}${l}${m}
+uniform vec4 uTree[${n*6}]; uniform int uTrees; uniform highp sampler2D tTwig; uniform vec2 uSpray; uniform vec3 uWind; varying vec3 vQ, vC; varying float vRow; float vGust;
+void main(){
+  int lo=0, up=uTrees-1; while(lo<up){ int m=(lo+up+1)>>1; if(gl_InstanceID>=int(uTree[m*6+5].x)) lo=m; else up=m-1; } lo*=6; int id=(gl_InstanceID-int(uTree[lo+5].x)+int(uTree[lo+3].w))*2; ivec2 tx=ivec2(id&1023,id>>10);
+  mat4 tM=transpose(mat4(uTree[lo],uTree[lo+1],uTree[lo+2],vec4(0.,0.,0.,1.))); vec4 iPos=texelFetch(tTwig,tx,0), iNor=texelFetch(tTwig,tx+ivec2(1,0),0), iForm=uTree[lo+4]; vec3 iTint=uTree[lo+3].rgb;
+  gl_Position=vec4(2.,2.,2.,1.); vQ=vC=vHaze=vec3(0.); vRow=iForm.w; vGust=0.; // a twig that is not there
+  float w=floor(iPos.w*.01), rk=(iPos.w-w*100.+.5)/16., h1=fract(iPos.x*.37+iPos.z*.71+iPos.y*.13), h2=fract(h1*57.3), h4=fract(h1*91.7), h3=mod(iPos.x*5.+iPos.z*11.+iPos.y*23.,97.)/97.; vec3 c=iPos.xyz/64., wp=(tM*vec4(c,1.)).xyz, to=cameraPosition-wp, n=normalize(iNor.xyz);
+  vec3 tc=iTint; float turn=step(99.5,tc.r); tc.r-=100.*turn; float gone=floor(tc.r*.1+.0005); tc.r-=10.*gone; float rem=floor(tc.g*.1+.0005); tc.g-=10.*rem; float d=length(to), far=smoothstep(3.,14.,d), fa2=smoothstep(14.,40.,d); mat3 m3=mat3(tM);
+  float s=iForm.x*(.40+.26*h2)*(1.+.5*far+.7*fa2)*(1.-smoothstep(.62,1.,d/uSpray.x+.15*(h1+h2)))*smoothstep(.8,2.2,d)*step(gone/9.,rk)*smoothstep(-.05,.05,1.06-.58*far-.26*fa2-h3)*step(-.3,dot(normalize(m3*n),to/d)); // further away fewer and bigger ones (SHARE in flora-spray.js); none behind the crown
+  if(s<.02) return;
+  // it grows outward and hangs a little; its face looks away from the crown. Seen from behind it is turned over, so that no side is missing
+  vec2 q=position.xy, wd2=normalize(uWind.xz+1e-4); float fl=(.10+.5*nbGust(wp.xz,wd2))*clamp(.3+length(uWind.xz)*.1,.3,1.5)*sin(uTime*(5.+4.*h1)+h2*40.); vec3 rn=vec3(h1,h2,h4)*2.-1.;
+  vec3 t=normalize(n*.62+rn-n*dot(rn,n)+vec3(0.,iForm.z,0.)), m=n+rn.yzx*.35; m=normalize(m-t*dot(m,t)); vec3 b=cross(t,m); m=normalize(m+b*fl); b=cross(t,m); q.x*=dot(m3*m,to)<0.?-1.:1.;
+  vec3 transformed=c;
+  ${d(i,!0).replaceAll(`USE_BATCHING`,`NB_NEVER`).replaceAll(`modelMatrix`,`tM`)}
+  transformed+=(b*(q.x*iForm.y)+t*(q.y-.06)-n*(.10*q.y))*s; vec4 P=tM*vec4(transformed,1.); gl_Position=projectionMatrix*viewMatrix*P;
+  float tn=w/255., hu=fract(h1*31.7+h4); vec3 alb=nbLeaf(tc,tn,rem/9.,hu)*(1.+.16*vGust*smoothstep(.3,.9,tn));
+  vQ=vec3(q,h2); vC=leafLight(P.xyz,normalize(m3*(m*.42+n*.58)),iNor.w,.42*(.55+.6*tn),alb);
+}`,fragmentShader:`varying vec3 vQ, vC, vHaze; varying float vRow;
+float h2(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+void main(){ // all that is not leaf is thrown away; what is left has a light of its own on each leaf, two halves and a darker foot
+  bool rt=vQ.x>0.; float ax=abs(vQ.x), y=vQ.y, o=(rt?.5:0.)+vQ.z*.9, w=(y-ax*.62)*vRow+o, r=floor(w), f=w-r-.5, y0=(r+.5-o)/vRow, t=ax/(.50*(1.-.52*y0)), t2=(y-.70)/.30, e=fwidth(y)*.55;
+  float d=y0>-.08&&y0<.76?(1.35*pow(t,.62)*(1.-t)-abs(f))*.88/vRow:-1., d2=t2>0.?min(.24,1.05/vRow)*pow(t2,.62)*(1.-t2)-ax:-1.; if(max(max(d,d2),y<.8?.011-ax:-1.)<-e) discard;
+  bool en=d2>d; float h=h2(vec2(en?77.:r*2.+(rt?1.:0.),floor(vQ.z*255.+.5))); vec3 c=vC*((.70+.52*h)*((en?vQ.x:f)>0.?1.10:.88)*(.74+.40*(en?t2:t))*(.84+.24*y)); if(h>.72) c*=vec3(1.17,1.05,.77);
+  gl_FragColor=vec4(c+vHaze,1.);
+}`})}export{y as a,c as i,v as n,g as r,l as t};

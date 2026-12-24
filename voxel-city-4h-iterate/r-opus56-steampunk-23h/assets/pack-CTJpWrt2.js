@@ -1,0 +1,1 @@
+function e(e,t){let n=e.position,r=n.length/3,i=new Int16Array(r*4);for(let e=0;e<r;e+=4)for(let r=0;r<3;r++){let a=e*3+r,o=Math.min(n[a],n[a+6]),s=Math.max(n[a],n[a+6]);for(let c=0;c<4;c++){let l=n[a+c*3];i[(e+c)*4+r]=o===s?Math.round(l*t):l===o?Math.floor(l*t+.01):l===s?Math.ceil(l*t-.01):Math.round(l*t)}}return i}export{e as t};

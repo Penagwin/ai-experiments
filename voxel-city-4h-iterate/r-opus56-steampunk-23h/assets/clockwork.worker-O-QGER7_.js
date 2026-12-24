@@ -1,0 +1,1 @@
+import{n as e}from"./automata-models-DI-JJs4R.js";import{n as t}from"./elephant-model-DwhycbHM.js";var n={automata:e,elephant:t};self.onmessage=e=>{try{let t=n[e.data](),r=new Set;for(let e in t)for(let{m:n}of t[e])for(let e of[`position`,`normal`,`vdata`,`index`])r.add(n[e].buffer);self.postMessage({parts:t},[...r])}catch(e){self.postMessage({err:String(e.stack||e)})}};
