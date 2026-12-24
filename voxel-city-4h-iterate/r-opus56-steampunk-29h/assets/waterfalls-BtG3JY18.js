@@ -1,0 +1,35 @@
+import{Er as e,Kn as t,Mn as n,Nn as r,Xt as i,Zt as a,br as o,dn as s,gr as c,in as l,jr as u,rn as d,sn as f,vr as p}from"./index-1AOpkuPh.js";import{r as m}from"./vapour-BZKiVj7V.js";var h=u({createFalls:()=>_}),g=24;function _(u,h,_){let v=u.G,y=new i(808),b={low:.6,med:.8}[u.quality.tier]||1,x=new Float32Array(150),S=[];for(let e=0;e<=g;e++)x.set([-1,e/g,0,1,e/g,0],e*6),e<g&&S.push(e*2,e*2+1,e*2+2,e*2+2,e*2+1,e*2+3);let C=new s(x,3),w=new s(new Uint16Array(S),1),T=new c({fog:!0,transparent:!0,depthWrite:!1,side:2,blending:5,blendSrc:204,blendDst:205,blendSrcAlpha:200,blendDstAlpha:201,uniforms:{...o.clone(f.fog),uTime:v.uTime,uSunDir:v.uSunDir,uSunColor:v.uSunColor,uIceF:_,uWindF:v.uWind,tCNoise:v.tCNoise,uLen:{value:95},uHalf:{value:1},...u.vapour.light,uGlowF:{value:0}},vertexShader:`#include <common>
+#include <fog_pars_vertex>
+attribute vec4 aA,aB,aC; uniform float uTime,uLen,uHalf; uniform vec3 uWindF; varying vec3 vN; varying vec4 vK; varying vec4 vQ;
+${m}
+void main(){ // aA lip x y z, seed | aB direction x z, layer 0..1 (2: a veil of spray), pace | aC half width, speed over the lip, place across -1..1, strength 0..1
+ float s=aA.w, veil=step(1.5,aB.z), lay=min(aB.z,1.), T=(sqrt(.09+12.6*uLen)-.3)/6.3, t=position.y*T, y=.3*t+3.15*t*t, k=y/uLen;
+ vec2 dir=aB.xy, sd=vec2(-dir.y,dir.x); float w=aC.x*mix(1.+.45*k,.5+1.1*k,veil);
+ float far=aC.y*t*(1.-.22*k)+lay*1.1+aC.w*.5*smoothstep(.0,.1,k)+sin(k*9.+s*40.-uTime*.8)*.35*k, side=aC.z*uHalf*.18*k*k+sin(k*7.+s*60.-uTime*1.1)*.8*k;
+ vec3 c=aA.xyz; c.xz+=dir*far+sd*side+uWindF.xz*1.15*k*k; c.y-=y; c.y+=.05*sin(uTime*3.+s*40.)*(1.-smoothstep(0.,.5,t));
+ vec3 S=vec3(sd.x,0.,sd.y), Y=normalize(vec3(dir.x*aC.y,-(.3+6.3*t),dir.y*aC.y)), X=cross(Y,cameraPosition-c); X*=(dot(X,S)<0.?-1.:1.)/max(length(X),1e-4); X=normalize(mix(S,X,smoothstep(.0,.10,k))+1e-5); // a closed sheet over the lip, round strings further down
+ vec3 p=c+X*position.x*w;
+ vN=vec3(dir.x,.25+.5*(1.-smoothstep(0.,.08,k)),dir.y)+X*position.x*.5; vK=vec4(k,mix(.50,1.,lay),aC.w,sunAt(c+vec3(dir.x,0.,dir.y)*1.5)); vQ=vec4(position.x*w+s*173.,position.x,t/aB.w,veil);
+ vec4 mvPosition=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mvPosition;
+ #include <fog_vertex>
+}`,fragmentShader:`#include <common>
+#include <fog_pars_fragment>
+uniform sampler2D tCNoise; uniform vec3 uSunDir,uSunColor; uniform float uTime,uIceF,uGlowF; varying vec3 vN; varying vec4 vK; varying vec4 vQ;
+float run(float f){ return fract(uTime*f)-vQ.z*f; } // the water keeps its pattern while it falls: seconds since it left the lip, not metres, so everything stretches on the way down
+void main(){ float k=vK.x, u=vQ.y, a, foam, body;
+ if(vQ.w>.5){ body=texture2D(tCNoise,vec2(vQ.x*.055,run(.11))).r*.6+texture2D(tCNoise,vec2(vQ.x*.13,run(.27))).r*.4; float e=1.-u*u; a=e*e*smoothstep(.22,.85,k)*(1.-smoothstep(.93,1.,k))*smoothstep(.25,.8,body)*.5; foam=1.; }
+ else {
+  float cx=vQ.x*8., fw=max(fwidth(cx),1e-4), x=(floor(cx-.5)+.5+clamp((fract(cx-.5)-.5)/fw+.5,0.,1.))*.125; // threads an eighth of a metre wide, their edges one pixel soft
+  float n1=texture2D(tCNoise,vec2(x*.091,run(.80))).b, n2=texture2D(tCNoise,vec2(x*.137+.37,run(1.9))).b, dr=texture2D(tCNoise,vec2(vQ.x*.037,run(.24))).a; body=n1*.55+n2*.45;
+  float open=mix(-.30,.64,smoothstep(.02,.85,k))+(.15-.32*vK.z)*smoothstep(.02,.25,k), thread=smoothstep(open,open+.30,body), near=smoothstep(open-.30,open+.05,body);
+  float edge=1.-smoothstep(.40,1.,abs(u)+(n2-.5)*.7); edge=mix(1.,edge,smoothstep(.0,.10,k));
+  a=max(thread*mix(.94,.62,k),near*smoothstep(.60,.78,dr)*smoothstep(.12,.45,k)*.85)*edge*(1.-smoothstep(.86,1.,k)); foam=saturate(smoothstep(.01,.34,k)*.78+(body-.5)*(1.5+.8*smoothstep(.03,.2,k))+.12*vK.z-.06); }
+ if(a<.004) discard;
+ // dark glass at the lip, white only where the air has got into it; the strings behind lie in the shade of those in front
+ vec3 n=normalize(vN), alb=mix(vec3(.035,.17,.20),vec3(.80,.88,.90),foam); alb=mix(alb,vec3(.80,.88,.96),uIceF*.5); alb*=vK.y*(.78+.44*body);
+ vec3 v=normalize(vNbW-cameraPosition); float mu=max(dot(v,uAtm[0].xyz),0.), nl=max(dot(n,uSunDir),0.);
+ vec3 col=alb*(nbAmbient(normalize(n+vec3(0.,.5,0.)))*1.05+uSunColor*(vK.w*(nl*.72+.22*foam+pow(mu,6.)*1.3*foam))); // (thin water lets the light through)
+ vec3 r=reflect(v,normalize(n+vec3(0.,(body-.5)*.6,0.))); col+=nbSky(r)*(.05+.40*pow(1.-abs(dot(v,n)),3.))*(1.-foam)*vK.y;
+ if(uGlowF>0.) col=mix(col*vec3(.35,.95,.9),mix(vec3(.12,.85,.78),vec3(.45,.35,.95),smoothstep(.60,.72,body))*uGlowF,.75*(1.-k*.7)); gl_FragColor=vec4(col,saturate(a));
+ #include <fog_fragment>
+}`}),E=0;for(let i of h){let o=[],s=[],c=[],f=(i.culvert?.6:1.15)/b,m=i.w*(i.culvert?.62:.97),h=Math.max(3,Math.round(m/f)),g=-i.dir[1],_=i.dir[0],v=i.culvert?1.5:1.2,x=(e,t,n,r,a,l)=>{o.push(i.x+g*e-i.dir[0]*v,i.y+(i.culvert?.3-t*.35:.2-t*.12),i.z+_*e-i.dir[1]*v,y.next()),s.push(i.dir[0],i.dir[1],n,.84+.32*y.next()),c.push(r,a,e/m*2,l)};for(let e=0;e<3;e++){for(let t=0;t<h;t++){let n=((t+.5+e%2*.5*(t<h-1))/h-.5)*m,r=a(l(n*(i.culvert?.9:.42)+9.3,e*.35+i.x)*1.5-.28+.25*(y.next()-.5)-.7*d(.72,1,Math.abs(n/m)*2),0,1);x(n,e,(e+.35*y.next())/3,m/h*(.62+.3*r),(2.3+.7*y.next()+1.1*r)*(i.culvert?1.15:1),r)}let t=Math.max(1,Math.round(m/9));if(e)for(let n=0;n<t;n++)x(((n+.25+.5*y.next())/t-.5)*m,1,2,a(m*.3,1.2,5),2.2+1.5*e*y.next(),.5)}let S=new r;S.index=w,S.setAttribute(`position`,C),S.setAttribute(`aA`,new n(new Float32Array(o),4)),S.setAttribute(`aB`,new n(new Float32Array(s),4)),S.setAttribute(`aC`,new n(new Float32Array(c),4)),S.instanceCount=o.length/4,E+=S.instanceCount,S.boundingSphere=new p(new e(i.x+i.dir[0]*10,i.y-48,i.z+i.dir[1]*10),60+i.w/2);let D=new t(S,T);D.name=`waterfalls`,i.len=90,D.onBeforeRender=()=>{T.uniforms.uLen.value=i.len,T.uniforms.uHalf.value=i.w/2,T.uniforms.uGlowF.value=i.glow?.6+1.2*(u.clock?.night??0):0,T.uniformsNeedUpdate=!0},u.scene.add(i.mesh=D),i.isle=u.plan.islandAt(i.x-i.dir[0]*12,i.z-i.dir[1]*12),i.mist=[];let O=i.culvert?1:5,k=i.glow?0xa8f0e4:void 0;for(let[e,t,n,r,a,o]of i.culvert?[[.8,1.6,1.6,6,-7,11],[1,1.5,3.4,11,.7,14]]:[[.88,1.5,4,8,-5,12],[1,1.6,6,13,.9,15]])for(let s=0;s<O;s++){let c=O>1?(s/(O-1)-.5)*i.w*.9:0,l=u.particles.emitter({type:`mist`,x:i.x-i.dir[1]*c+i.dir[0]*o,y:-84,z:i.z+i.dir[0]*c+i.dir[1]*o,rate:t,vx:i.dir[0]*1.6,vy:a,vz:i.dir[1]*1.6,size:n,life:r,spread:i.culvert?.8+n*.4:2.4+n*.5,color:k});l.part=e,i.mist.push(l)}}let D=9;return{ribbons:E,frame(){let e=u.camera.position,t=u.plan.islandAt(e.x,e.z);for(let n of h){let r=e.y-n.y,i=Math.hypot(e.x-n.x,e.z-n.z);n.mesh.visible=!(t&&t===n.isle&&r>-1&&i>32&&r*15<i)}},update(e){if(!((D+=e)<.5)){D=0;for(let e of h){let t=u.clouds?.heightAt?u.clouds.heightAt(e.x+e.dir[0]*14,e.z+e.dir[1]*14):-92,n=Number.isFinite(t)?t:-92,r=Math.min(97,Math.max(30,e.y-n+4));e.len+=(r-e.len)*(u.shot||e.len===90?1:.3);for(let t of e.mist)t.y=e.y-e.len*t.part+(t.part===1?5:0)}}}}}export{h as n,_ as t};
