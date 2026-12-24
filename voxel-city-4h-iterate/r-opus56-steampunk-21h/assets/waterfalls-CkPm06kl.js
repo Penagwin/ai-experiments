@@ -1,0 +1,31 @@
+import{$n as e,An as t,Ft as n,Gt as r,Ht as i,Jt as a,Pt as o,Qn as s,_n as c,gn as l,or as u,tr as d}from"./index-q0c1cnM9.js";import{r as f}from"./vapour-mYYOfF0d.js";var p=5,m=5.7;function h(h,g,_){let v=h.G,y=new o(808),b={low:.5,med:.8}[h.quality.tier]||1,x=new a(1,1,1).translate(0,-.5,0),S=Math.ceil(m*p),C=new s({fog:!0,uniforms:{...d.clone(r.fog),uTime:v.uTime,uSunDir:v.uSunDir,uSunColor:v.uSunColor,uIceF:_,uWindF:v.uWind,uLen:{value:95},uHalf:{value:1},...h.vapour.light,uGlowF:{value:0}},vertexShader:`#include <common>
+#include <fog_pars_vertex>
+attribute vec4 aA,aB,aC; uniform float uTime,uIceF,uLen,uHalf; uniform vec3 uWindF; varying vec3 vN; varying vec4 vK; varying vec2 vQ; varying vec2 vD;
+${f}
+float h1(float a){ return fract(sin(a*12.9898)*43758.5453); }
+float fallen(float t){ return .3*t+3.15*t*t; }
+void main(){ // aA lip x y z, seed | aB direction x z, layer 0..1, number in the strand | aC width, speed over the lip, place across -1..1, strength 0..1 (a fall is a row of thick ropes with thin glass between them)
+ float ph=uTime*${p}.+aA.w*17., fr=fract(ph), id=mod(floor(ph)-aB.w,4096.), t0=(aB.w+fr)/${p}., t1=t0+1./${p}.;
+ float n1=h1(id*.731+aA.w*91.7), n2=h1(id*1.317+aA.w*47.3), sg=.5+.5*sin(id*.23+aC.z*7.+sin(id*.071)*3.);
+ float f0=fallen(t0), f1=fallen(t1), k=clamp(f0/uLen,0.,1.); float tear=smoothstep(.02+.4*aC.w,1.02,k);
+ float w=aC.x*mix(1.06,.35+.55*n1,tear)*(.86+.2*sg); w*=n2<tear*.7?.22:1.; w*=1.-smoothstep(.84,1.,k); // torn strands leave windows
+ float gap=1.-.22*tear*n1, y0=f0, y1=min(mix(f0,f1,gap),uLen);
+ vec2 dir=aB.xy, sd=vec2(-dir.y,dir.x); float tv=mix(t0,t1,-position.y); // (the curve of the fall runs through the block)
+ float far=aC.y*tv*(1.-.22*k)+aB.z*1.1+aC.w*.5+(sg-.5)*.3*smoothstep(.02,.1,k)+(n1-.5)*(.2+1.5*tear), side=aC.z*uHalf*.18*k*k+(n2-.5)*2.4*tear*k+sin(id*.4+aA.w*30.)*.5*k*k;
+ float ky=mix(k,clamp(fallen(tv)/uLen,0.,1.),1.);
+ vec3 p=aA.xyz; p.xz+=dir*far+sd*side+uWindF.xz*1.15*ky*ky; p.y-=mix(y0,y1,-position.y); p.y+=.06*sin(uTime*5.+aA.w*40.)*(1.-smoothstep(0.,.5,t0));
+ float th=aC.x*mix(.9,.8,tear); vec3 q=vec3(0.); q.xz=sd*(position.x*w)+dir*(position.z*min(th,w*1.3)); if(y1<=y0) q=vec3(0.); p+=q;
+ vN=vec3(sd.x*normal.x+dir.x*normal.z,normal.y,sd.y*normal.x+dir.y*normal.z); vK=vec4(k,n1,n2,aB.z); vQ=vec2(position.x,(y1-y0)*-position.y); vD=vec2(aC.w,sunAt(aA.xyz+vec3(dir.x,0.,dir.y)*(far+1.5)-vec3(0.,y0,0.)));
+ vec4 mvPosition=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mvPosition;
+ #include <fog_vertex>
+}`,fragmentShader:`#include <common>
+#include <fog_pars_fragment>
+uniform vec3 uSunDir,uSunColor; uniform float uIceF,uGlowF; varying vec3 vN; varying vec4 vK; varying vec2 vQ; varying vec2 vD;
+void main(){ vec3 n=normalize(vN); float k=vK.x; vec2 c=floor(vec2(vQ.x*2.,vQ.y*2.4)); float fine=fract(sin(dot(c,vec2(12.98,78.23))+vK.y*91.)*43758.5), pix=fwidth(vQ.y)*2.4; fine=mix(fine,.5,smoothstep(.35,1.,pix));
+ // green glass at the lip, white where the air has got into it; the strands behind lie in the shade of those in front
+ float foam=clamp(-.12+.4*vD.x+smoothstep(.0,.26,k)*.72+(vK.z-.5)*.5+(fine-.5)*.42,0.,1.); vec3 alb=mix(vec3(.09,.32,.36),vec3(.92,.97,.98),foam); alb=mix(alb,vec3(.85,.92,1.),uIceF*.5); alb*=mix(.62,1.,vK.w)*(.9+.2*fine);
+ vec3 v=normalize(vNbW-cameraPosition); float mu=max(dot(v,uAtm[0].xyz),0.), nl=max(dot(n,uSunDir),0.); vec3 col=alb*(nbAmbient(normalize(n+vec3(0.,.6-.5*min(n.y,0.),0.)))*1.35+uSunColor*(vD.y*(nl*1.05+.42*foam+pow(mu,6.)*1.3*foam))); // (thin water lets the light through)
+ col+=nbSky(reflect(v,normalize(n+vec3(0.,.2,0.))))*.22*(1.-foam);
+ if(uGlowF>0.) col=mix(col*vec3(.35,.95,.9),mix(vec3(.12,.85,.78),vec3(.45,.35,.95),step(.72,vK.z))*uGlowF,.75*(1.-k*.7)); gl_FragColor=vec4(col,1.);
+ #include <fog_fragment>
+}`}),w=0;for(let r of g){let a=[],o=[],s=[],d=r.culvert?2:3,f=(r.culvert?.42:.5)/b,p=r.w*(r.culvert?.62:.97),m=Math.max(3,Math.round(p/f)),g=-r.dir[1],_=r.dir[0],v=r.culvert?1.5:1.2;for(let e=0;e<d;e++)for(let t=0;t<m;t++){let c=((t+.5+e%2*.5*(t<m-1))/m-.5)*p,l=y.next(),u=n(i(c*(r.culvert?.9:.42)+9.3,e*.35+r.x)*1.5-.28+.25*(y.next()-.5),0,1),f=(2.3+.7*y.next()+1.1*u)*(r.culvert?1.15:1),h=(e+.35*y.next())/d;for(let t=0;t<S;t++)a.push(r.x+g*c-r.dir[0]*v,r.y+(r.culvert?.3-e*.35:.2-e*.12),r.z+_*c-r.dir[1]*v,l),o.push(r.dir[0],r.dir[1],h,t),s.push(p/m*(.78+.45*u),f,c/p*2,u)}let T=new c;T.index=x.index,T.setAttribute(`position`,x.attributes.position),T.setAttribute(`normal`,x.attributes.normal),T.setAttribute(`aA`,new l(new Float32Array(a),4)),T.setAttribute(`aB`,new l(new Float32Array(o),4)),T.setAttribute(`aC`,new l(new Float32Array(s),4)),T.instanceCount=a.length/4,w+=T.instanceCount,T.boundingSphere=new e(new u(r.x+r.dir[0]*10,r.y-48,r.z+r.dir[1]*10),60+r.w/2);let E=new t(T,C);E.name=`waterfalls`,r.len=90,E.onBeforeRender=()=>{C.uniforms.uLen.value=r.len,C.uniforms.uHalf.value=r.w/2,C.uniforms.uGlowF.value=r.glow?.6+1.2*(h.clock?.night??0):0,C.uniformsNeedUpdate=!0},h.scene.add(r.mesh=E),r.isle=h.plan.islandAt(r.x-r.dir[0]*12,r.z-r.dir[1]*12),r.mist=[];let D=r.culvert?1:5,O=r.glow?0xa8f0e4:void 0;for(let[e,t,n,i,a,o]of r.culvert?[[.5,1.4,.7,4,-9,8],[.8,1.6,1.6,6,-7,11],[1,1.5,3.4,11,.7,14]]:[[.4,1.4,1.2,4.5,-10,8],[.7,1.7,2.6,6,-9,11],[.88,1.5,4,8,-5,12],[1,1.6,6,13,.9,15]])for(let s=0;s<D;s++){let c=D>1?(s/(D-1)-.5)*r.w*.9:0,l=h.particles.emitter({type:`mist`,x:r.x-r.dir[1]*c+r.dir[0]*o,y:-84,z:r.z+r.dir[0]*c+r.dir[1]*o,rate:t,vx:r.dir[0]*1.6,vy:a,vz:r.dir[1]*1.6,size:n,life:i,spread:r.culvert?.8+n*.4:2.4+n*.5,color:O});l.part=e,r.mist.push(l)}}let T=9;return{blocks:w,frame(){let e=h.camera.position,t=h.plan.islandAt(e.x,e.z);for(let n of g){let r=e.y-n.y,i=Math.hypot(e.x-n.x,e.z-n.z);n.mesh.visible=!(t&&t===n.isle&&r>-1&&i>32&&r*15<i)}},update(e){if(!((T+=e)<.5)){T=0;for(let e of g){let t=h.clouds?.heightAt?h.clouds.heightAt(e.x+e.dir[0]*14,e.z+e.dir[1]*14):-92,n=Number.isFinite(t)?t:-92,r=Math.min(97,Math.max(30,e.y-n+4));e.len+=(r-e.len)*(h.shot||e.len===90?1:.3);for(let t of e.mist)t.y=e.y-e.len*t.part+(t.part===1?5:0)}}}}}export{h as createFalls};

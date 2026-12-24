@@ -1,0 +1,1 @@
+import{buildNewland as e}from"./newland-set-BffHoMqz.js";self.onmessage=()=>{try{let t=e(),n=new Set,r=e=>{if(e?.position)for(let t of[`position`,`normal`,`vdata`,`index`])n.add(e[t].buffer);else if(e&&typeof e==`object`&&!ArrayBuffer.isView(e))for(let t in e)r(e[t])};r(t),self.postMessage({r:t},[...n])}catch(e){self.postMessage({err:String(e.stack||e)})}};
