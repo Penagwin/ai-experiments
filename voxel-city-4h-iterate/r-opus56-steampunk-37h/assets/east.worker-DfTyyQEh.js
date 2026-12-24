@@ -1,0 +1,1 @@
+import{eastChunks as e}from"./east-kit-B1ugSLA1.js";import{ir as t,sr as n}from"./index-D_muL-iY.js";self.onmessage=r=>{try{let i=e(r.data.items,r.data.east,t,n),a=new Set;for(let e of i)for(let t of e.l)if(t)for(let e of[`position`,`normal`,`vdata`,`index`])a.add(t[e].buffer);self.postMessage({out:i},[...a])}catch(e){self.postMessage({err:String(e.stack||e)})}};

@@ -1,0 +1,1 @@
+import{makeSounds as e}from"./buffers-DTAF_nOX.js";self.onmessage=t=>{e(t.data.fs,t.data.what,(e,t,n)=>self.postMessage({group:e,name:t,data:n?.data,fs:n?.sampleRate},n?n.data.map(e=>e.buffer):[])),self.postMessage({done:!0})};

@@ -1,0 +1,1 @@
+import{buildWest as e}from"./west-set-DnhGNHwY.js";self.onmessage=t=>{try{let n=e(t.data),r=new Set,i=e=>{if(e?.position)for(let t of[`position`,`normal`,`vdata`,`index`])r.add(e[t].buffer);else if(e&&typeof e==`object`&&!ArrayBuffer.isView(e))for(let t in e)i(e[t])};i(n),self.postMessage({r:n},[...r])}catch(e){self.postMessage({err:String(e.stack||e)})}};
