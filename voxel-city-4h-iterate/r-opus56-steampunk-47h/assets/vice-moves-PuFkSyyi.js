@@ -1,0 +1,1 @@
+import{$a as e}from"./index-BLVO9Ont.js";var t=e({PALM:()=>n}),n=2.6;export{t as n,n as t};

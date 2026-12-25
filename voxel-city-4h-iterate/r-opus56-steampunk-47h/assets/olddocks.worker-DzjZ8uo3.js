@@ -1,0 +1,1 @@
+import{buildDocks as e}from"./old-docks-CovEpP3Y.js";self.onmessage=t=>{try{let{D:n,bots:r}=t.data,i=e(n,(e,t)=>r[Math.round(t*10)]??-30),a=new Set,o=e=>{if(e?.position)for(let t of[`position`,`normal`,`vdata`,`index`])a.add(e[t].buffer);else if(e&&typeof e==`object`)for(let t in e)o(e[t])};o(i),self.postMessage({r:i},[...a])}catch(e){self.postMessage({err:String(e.stack||e)})}};

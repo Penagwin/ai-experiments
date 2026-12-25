@@ -1,0 +1,1 @@
+import{buildKeel as e,buildUpSet as t}from"./up-set-1E0Outuw.js";try{let n={set:t(),keel:e()},r=[],i=e=>r.push(e.position.buffer,e.normal.buffer,e.vdata.buffer,e.index.buffer);for(let e in n.set)n.set[e].lods.forEach(i);n.keel.forEach(i),self.postMessage({r:n},[...new Set(r)])}catch(e){self.postMessage({err:String(e.stack||e)})}

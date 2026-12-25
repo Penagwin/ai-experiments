@@ -1,0 +1,1 @@
+import{$a as e}from"./index-BLVO9Ont.js";var t=e({CRAWL:()=>a,CRUMPLE:()=>n,FIRE:()=>i,SHOT:()=>r}),n={t:.95,ahead:.95,behind:.95},r={t:.85},i={t:.45},a=.38;export{t as i,n,r,a as t};

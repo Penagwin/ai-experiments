@@ -1,0 +1,1 @@
+import{i as e,r as t}from"./uptown-things-BNqFqXEa.js";self.onmessage=()=>{try{let n={still:e(),moving:t()},r=new Set,i=e=>{if(ArrayBuffer.isView(e))r.add(e.buffer);else if(e&&typeof e==`object`)for(let t in e)i(e[t])};i(n),self.postMessage({O:n},[...r])}catch(e){self.postMessage({err:String(e.stack||e)})}};

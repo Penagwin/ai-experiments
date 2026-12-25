@@ -1,0 +1,1 @@
+import{$a as e}from"./index-BLVO9Ont.js";var t=e({minor:()=>n}),n=e=>!e||e.age===0||(e.years??30)<18;export{t as n,n as t};
