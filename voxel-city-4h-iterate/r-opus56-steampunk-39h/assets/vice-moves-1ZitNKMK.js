@@ -1,0 +1,1 @@
+import{Na as e}from"./index-Dfha2AmL.js";var t=e({PALM:()=>n}),n=2.6;export{t as n,n as t};

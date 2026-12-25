@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Nimbus Regis — a city above the weather</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>" />
+<style>html,body{color:#e9d7ae;background:#120d09;height:100%;margin:0;font-family:Georgia,Times New Roman,serif;overflow:hidden}#c{width:100vw;height:100vh;touch-action:none;outline:none;height:100dvh;display:block;position:fixed;inset:0}#loader{z-index:100;background:linear-gradient(#17112b 0%,#3b2344 34%,#8e4b48 58%,#e08a4a 74%,#f6c06c 86%,#b8686a 100%);transition:opacity 1.6s .25s;position:fixed;inset:0;overflow:hidden}#loader.done{opacity:0;pointer-events:none}#loader *{image-rendering:pixelated}#loader .L{will-change:transform;position:absolute}#loader .glow{background:radial-gradient(closest-side,#ffde96d9,#ffaa5059 32%,#ff965000 100%);width:120vmax;height:70vmax;margin:-35vmax 0 0 -60vmax;top:74%;left:50%}#loader .far,#loader .mid,#loader .near{background-repeat:repeat-x;height:auto;animation:linear infinite drift;left:0}#loader .isle{transition:translate 2s ease-in,scale 2s ease-in;animation:9s ease-in-out infinite alternate hover;left:50%}#loader canvas{display:block}#loader .lit{background:#ffd98a;animation:ease-in-out infinite alternate wink;position:absolute}#loader .puff{opacity:0;background:#e7c4a6;border-radius:0;animation:5s linear infinite puff;position:absolute}#loader .ship,#loader .train{animation:linear infinite cross;left:0}#loader .bob{animation:5s ease-in-out infinite alternate hover}#loader .gear{animation:linear infinite turn}#loader .back{animation-direction:reverse}#loader .t{text-align:center;position:absolute;left:0;right:0}#loader h1{letter-spacing:.42em;color:#f7dc9f;text-shadow:0 3px #3a2410,0 0 46px #ffb45073;margin:0;padding-left:.42em;font-size:clamp(24px,5.2vw,68px);font-weight:400}#loader p{letter-spacing:.32em;text-transform:uppercase;color:#f0d3a8;margin:10px 0 0 .32em;font-size:clamp(12.5px,.95vw,20px)}#track{background:#180d08bf;border:1px solid #d9ab5c;border-radius:7px;width:min(max(440px,30vw),70vw);height:clamp(12px,1.4vh,18px);margin:0 auto;padding:2px;box-shadow:0 0 0 3px #2a1b0e,0 0 0 4px #7d5a2a,0 6px 22px #0a040899}#loadbar{background:linear-gradient(#ffe6a6,#e0a23e 45%,#9a6222);border-radius:4px;width:0;height:100%;transition:width .35s}#loadmsg{color:#ffe9c4;text-shadow:0 1px 3px #2a1220;margin-top:16px;font-size:clamp(16px,1.2vw,26px);font-style:italic}#loadtip{color:#e6c3a6;text-shadow:0 1px 3px #2a1220;min-height:1.3em;margin-top:7px;font-size:clamp(13.5px,1vw,21px)}#loadtip b{color:#ffe9c4;border:1px solid #c8a06a;border-radius:4px;margin:0 2px;padding:0 6px;font-weight:400}#loader.done .isle{translate:0 26vh;scale:1.5}@keyframes drift{to{transform:translateX(var(--w))}}@keyframes hover{0%{transform:translateY(-5px)}to{transform:translateY(7px)}}@keyframes wink{0%,60%{opacity:1}to{opacity:.12}}@keyframes puff{0%{opacity:0;transform:translate(0)scale(.6)}15%{opacity:.75}to{opacity:0;transform:translate(46px,-64px)scale(3.4)}}@keyframes cross{0%{transform:translateX(var(--a))}to{transform:translateX(var(--b))}}@keyframes turn{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){#loader *{animation:none!important}#loader .puff,#loader .ship{display:none}#loader .train{transform:translate(24vw)}}@media (max-height:480px){#loader p,#loadtip{display:none}#loader h1{font-size:26px}}#hud{pointer-events:none;z-index:10;position:fixed;inset:0}</style>
+  <script type="module" crossorigin src="./assets/index-Dfha2AmL.js"></script>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="hud"></div>
+<div id="loader" role="status"><div class="t" style="top:11vh"><h1>NIMBUS&nbsp;REGIS</h1><p>A city above the weather</p></div><div class="t" style="bottom:max(5vh,20px)"><div id="track"><div id="loadbar"></div></div><div id="loadmsg">Lighting the boilers…</div><div id="loadtip" aria-hidden="true"></div></div></div>
+<script>
+// The curtain: a small city in pixels, drawn once. Everything that moves is a CSS transform on a layer of its own, so it keeps moving while the real city is being built on the main thread.
+(function () {
+  var L = document.getElementById('loader'), W = innerWidth, H = innerHeight, S = Math.max(2, Math.round(Math.min(W / 300, H / 175))), seed = 7;
+  var R = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; }, I = function (a, b) { return Math.floor(a + R() * (b - a + 1)); };
+  var add = function (cls, css, kid, to) { var e = document.createElement('div'); e.className = cls; e.style.cssText = css; if (kid) e.append(kid); (to || L).insertBefore(e, to ? null : L.querySelector('.t')); return e; };
+  var pic = function (w, h, draw) { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; c.style.width = w * S + 'px'; c.style.height = h * S + 'px'; draw(function (x, y, a, b, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(a), Math.round(b)); }, g); return c; };
+  // stars
+  add('L', 'left:0;top:0', pic(Math.ceil(W / S), Math.ceil(H * 0.5 / S), function (r) { for (var i = 0; i < 90; i++) { var y = Math.pow(R(), 1.7) * H * 0.42 / S; r(R() * W / S, y, 1, 1, 'rgba(255,236,200,' + (0.25 + 0.6 * R()) * (1 - y * S / H / 0.5) + ')'); } }));
+  add('L glow', '');
+  // banks of cloud: blocks under a sum of waves that closes on itself
+  var bank = function (cls, top, h, n, cols, sec) {
+    var w = 240, c = pic(w, h, function (r) { var p = [I(0, 6), I(0, 6), I(0, 6)]; for (var x = 0; x < w; x += 2) { var u = x / w * 6.28318, k = 0.5 + 0.22 * Math.sin(u * n + p[0]) + 0.16 * Math.sin(u * (n * 2 + 1) + p[1]) + 0.1 * Math.sin(u * (n * 5 + 2) + p[2]), t = Math.round((h * 0.62 * (1 - k)) / 2) * 2; r(x, t, 2, h, cols[1]); r(x, t, 2, 2, cols[0]); r(x, t + 8 + (x % 6), 2, h, cols[2]); } });
+    add('L ' + cls, 'top:' + top + ';width:' + (W + w * S) + 'px;height:' + h * S + 'px;background-image:url(' + c.toDataURL() + ');background-size:' + w * S + 'px ' + h * S + 'px;--w:' + -w * S + 'px;animation-duration:' + sec + 's').append(Object.assign(document.createElement('div'), { style: 'position:absolute;left:0;right:0;height:100vh;top:' + (h * S - 1) + 'px;background:' + cols[2] }));
+  };
+  bank('far', '60vh', 46, 2, ['#f7c98d', '#cf8a7c', '#a8687a'], 150);
+  // an airship: envelope with ribs, fins, gondola with lit windows
+  var ship = function (k, c0, c1, c2) { return pic(58 * k, 26 * k, function (r) { for (var x = 0; x < 46 * k; x++) { var q = (x / k - 23) / 23, h = Math.round(8 * k * Math.sqrt(Math.max(0, 1 - q * q * Math.abs(q)))); r(8 * k + x, 9 * k - h, 1, h * 2, c1); r(8 * k + x, 9 * k - h, 1, h * 0.5, c0); r(8 * k + x, 9 * k + h * 0.45, 1, h * 0.55, c2); if (x % (7 * k) === 0) r(8 * k + x, 9 * k - h, 1, h * 2, c2); } r(2 * k, 2 * k, 8 * k, 5 * k, c2); r(2 * k, 12 * k, 8 * k, 5 * k, c2); r(0, 8 * k, 10 * k, 2 * k, c0); r(24 * k, 15 * k, 2 * k, 4 * k, c2); r(36 * k, 15 * k, 2 * k, 4 * k, c2); r(22 * k, 18 * k, 18 * k, 4 * k, '#2c1822'); for (var i = 0; i < 5; i++) r((24 + i * 3) * k, 19 * k, k, k, '#ffd27a'); r(17 * k, 19 * k, 4 * k, 2 * k, c2); r(16 * k, 16 * k, 1, 8 * k, '#e8c37a'); }); };
+  add('bob', '', ship(1, '#8d5560', '#6d3f52', '#52304a'), add('L ship', 'top:33vh;--a:' + (W * 0.75) + 'px;--b:' + (-70 * S) + 'px;animation-duration:70s;animation-delay:-12s')).style.transform = 'none';
+  // the island
+  var w = 210, h = 118, base = 78, isle = add('L isle', 'top:' + (H * 0.5 - 44 * S) + 'px;margin-left:' + -(w * S) / 2 + 'px;width:' + w * S + 'px');
+  var lights = [];
+  var train = add('L train', 'top:' + (H * 0.5 - 44 * S + (base - 9) * S) + 'px;--a:' + -90 * S + 'px;--b:' + (W + 10 * S) + 'px;animation-duration:26s;animation-delay:-7s', pic(84, 8, function (r) { for (var i = 0; i < 5; i++) { r(i * 13, 1, 12, 5, i % 2 ? '#3a1d2c' : '#4a2230'); r(i * 13 + 12, 4, 1, 1, '#22131f'); for (var k = 0; k < 4; k++) r(i * 13 + 2 + k * 2.6, 2, 1, 2, '#ffcf77'); r(i * 13 + 1, 6, 3, 1, '#1a0e16'); r(i * 13 + 8, 6, 3, 1, '#1a0e16'); } r(66, 2, 9, 4, '#241320'); r(75, 1, 4, 5, '#241320'); r(70, 0, 2, 2, '#241320'); r(66, 6, 12, 1, '#1a0e16'); r(79, 3, 1, 1, '#fff0b8'); }));
+  // the viaduct runs across the whole picture behind the town
+  L.insertBefore(add('L', 'left:0;top:' + (H * 0.5 - 44 * S + (base - 2) * S) + 'px', pic(Math.ceil(W / S), 34, function (r, g) { var n = Math.ceil(W / S); r(0, 0, n, 2, '#4a2a38'); for (var x = -4; x < n; x += 16) { r(x, 2, 4, 32, '#5d3444'); for (var k = 0; k < 7; k++) { var d = Math.round(6 - Math.sqrt(Math.max(0, 36 - (k - 0.5) * (k - 0.5)))); r(x + 4 + (6 - k), 2, 1, d + 1, '#5d3444'); r(x + 9 + k, 2, 1, d + 1, '#5d3444'); } } })), isle);
+  L.insertBefore(train, isle);
+  isle.append(pic(w, h, function (r) {
+    var tower = function (x, y, a, col, cap, lit) { r(x, y, a, base - y, col); if (cap === 1) for (var i = 0; i <= a / 2; i++) r(x + i, y - i * 1.6 - 1, a - i * 2, 2, col); if (cap === 2) for (i = 0; i <= a / 2; i++) { var q = Math.round(Math.sqrt(Math.max(0, a * a / 4 - i * i))); r(x + a / 2 - q, y - i, q * 2, 1, col); } if (cap === 3) { r(x - 1, y - 2, a + 2, 2, col); r(x + a / 2, y - 9, 1, 8, col); } for (var yy = y + 3; yy < base - 3; yy += 3) for (var xx = x + 2; xx < x + a - 1; xx += 2) if (R() < lit) { r(xx, yy, 1, 1, R() < 0.5 ? '#ffc766' : '#f2a14c'); if (R() < 0.035) lights.push([xx, yy]); } };
+    for (var i = 0; i < 26; i++) tower(18 + i * 6.7, base - I(12, 34), I(5, 9), '#7a4456', I(0, 3), 0.12);
+    for (i = 0; i < 9; i++) tower(30 + i * 17, base - I(28, 50) + Math.abs(i - 4) * 4, I(8, 12), '#5a3148', 1 + (i % 3), 0.34);
+    // the Spire with its clock
+    tower(98, 26, 15, '#43233a', 1, 0.3); r(95, 24, 21, 3, '#43233a'); r(105, 2, 1, 14, '#43233a'); r(104, 0, 3, 3, '#7ff0d8'); r(101, 29, 9, 9, '#ffe3a0'); r(102, 28, 7, 11, '#ffe3a0'); r(105, 30, 1, 4, '#43233a'); r(105, 33, 3, 1, '#43233a');
+    for (i = 0; i < 24; i++) tower(14 + i * 7.7, base - I(5, 17), I(6, 10), '#331a2c', i % 4 ? 1 : 0, 0.4);
+    for (i = 0; i < 5; i++) { var x = [36, 58, 134, 160, 176][i], t = base - 30 + (i % 3) * 5; r(x, t, 3, base - t, '#2a1424'); r(x - 1, t, 5, 2, '#2a1424'); }
+    // rock below, with crystals
+    for (var x2 = 6; x2 < w - 6; x2 += 2) { var u = (x2 - w / 2) / (w / 2 - 6), d = Math.round((1 - u * u) * 27 + 5 * Math.sin(x2 * 0.5) * (1 - u * u) + R() * 5); r(x2, base, 2, Math.max(3, d), '#4a2a34'); r(x2, base, 2, 2, '#6f8a4e'); r(x2, base + 2, 2, 2, '#6b3e40'); if (R() < 0.13 && d > 11) r(x2, base + d - 5, 2, 5, R() < 0.6 ? '#5fe0c8' : '#b187f0'); r(x2, base + Math.max(3, d) * 0.6, 2, Math.max(3, d) * 0.4, 'rgba(24,10,26,.4)'); }
+  }));
+  lights.slice(0, 26).forEach(function (q) { add('lit', 'left:' + q[0] * S + 'px;top:' + q[1] * S + 'px;width:' + S + 'px;height:' + S + 'px;animation-duration:' + (1.5 + R() * 4) + 's;animation-delay:' + -R() * 5 + 's', null, isle); });
+  [37, 59, 135, 161, 177].forEach(function (x, i) { for (var k = 0; k < 3; k++) add('puff', 'left:' + x * S + 'px;top:' + (base - 33 + (i % 3) * 5) * S + 'px;width:' + 2 * S + 'px;height:' + 2 * S + 'px;animation-delay:' + -(k * 1.67 + i * 0.7) + 's', null, isle); });
+  bank('mid', '70vh', 52, 1, ['#d79a94', '#8f5a76', '#6e4466'], 95);
+  add('bob', '', ship(2, '#c9563f', '#9a3a34', '#6b2530'), add('L ship', 'top:40vh;--a:' + -130 * S + 'px;--b:' + (W + 20 * S) + 'px;animation-duration:58s;animation-delay:-13s'));
+  bank('near', '80vh', 60, 1, ['#9a6a86', '#553757', '#3a2542'], 60);
+  // brass gears in two corners, in mesh
+  var gear = function (r0, n) { return pic(r0 * 2 + 1, r0 * 2 + 1, function (r) { for (var y = 0; y <= r0 * 2; y++) for (var x = 0; x <= r0 * 2; x++) { var dx = x - r0, dy = y - r0, d = Math.hypot(dx, dy) / r0, a = Math.atan2(dy, dx) / 6.28318 * n, tooth = a - Math.floor(a) < 0.5; if (d > (tooth ? 1 : 0.86)) continue; if (d < 0.68 && d > 0.24) { var s = a / n * 6; if (Math.abs(s - Math.round(s)) * d > 0.075) continue; } if (d < 0.09) continue; r(x, y, 1, 1, d > 0.86 ? '#8d6226' : d > 0.8 ? '#e9bd62' : d > 0.68 ? '#b98638' : d > 0.24 ? '#8d6226' : d > 0.19 ? '#e9bd62' : '#6f4a1c'); } }); };
+  var cog = function (css, r0, n, sec, back) { add('L gear' + (back ? ' back' : ''), css + ';animation-duration:' + sec + 's', gear(r0, n)); };
+  cog('left:' + -26 * S + 'px;top:' + -26 * S + 'px', 32, 20, 40); cog('left:' + 34 * S + 'px;top:' + -10 * S + 'px', 13, 8, 16, 1);
+  cog('right:' + -30 * S + 'px;top:' + -34 * S + 'px', 38, 24, 48, 1); cog('right:' + 44 * S + 'px;top:' + -8 * S + 'px', 11, 7, 14);
+  var tips = [['J', 'shows what is happening right now'], ['V', 'takes you down into the streets, on foot'], ['G', 'takes you up in a flying machine'], ['X', 'opens the houses like cabinets'], ['C', 'starts the tour'], ['O', 'shows every load on its way']], n = Math.random() < 0.6 ? 1 : Math.floor(Math.random() * tips.length), tip = document.getElementById('loadtip'), next = function () { var q = tips[n++ % tips.length], b = document.createElement('b'); b.textContent = q[0]; tip.replaceChildren(b, ' ' + q[1]); };
+  if (matchMedia('(pointer:fine)').matches) { next(); var timer = setInterval(function () { if (L.classList.contains('done')) clearInterval(timer); else if (!early) next(); }, 4200); }
+  // a key pressed while the city is still being built is not lost: it counts as soon as the gates open, unless somebody has already answered it
+  var early = null, wait = 0;
+  addEventListener('keydown', function (e) {
+    var q = !window.__ready && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && tips.find(function (t) { return t[0] === e.key.toUpperCase(); });
+    if (!q) return;
+    early = q; tip.textContent = 'As soon as the gates are open';
+    wait = wait || setInterval(function () {
+      if (!window.__ready) return;
+      clearInterval(wait);
+      if (window.__ctx && window.__ctx.rig && window.__ctx.rig.mode === 'intro') dispatchEvent(new KeyboardEvent('keydown', { key: early[0].toLowerCase(), bubbles: true }));
+    }, 150);
+  });
+})();
+</script>
+</body>
+</html>
