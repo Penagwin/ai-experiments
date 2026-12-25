@@ -1,0 +1,1 @@
+import{i as e}from"./people-parts-4QI5996V.js";self.onmessage=()=>{try{let t=e();self.postMessage({p:t},[t.fine,t.plain].flatMap(e=>[e.n.buffer,e.position.buffer,e.normal.buffer,e.vdata.buffer,e.index.buffer]))}catch(e){self.postMessage({err:String(e.stack||e)})}};

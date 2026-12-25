@@ -1,0 +1,109 @@
+import{Ar as e,Bi as t,Ci as n,Ei as r,Fa as i,Ji as a,Li as o,Mi as s,Si as c,Ti as l,Wa as u,Ya as d,ba as f,ca as p,ki as m,la as h,qi as g,qr as _,ua as v,xa as y}from"./index-DHGAfwpQ.js";import{n as b,r as x}from"./people-parts-4QI5996V.js";import{a as S,c as C,i as w,o as T,s as E}from"./people-build-DDasmkhH.js";import{r as D}from"./citizen-anim-C1rWYNw5.js";import"./people-poser-C8DXGCkO.js";import{E as O,a as k,b as A,s as j}from"./core-fade-ICCQzobt.js";var M=d({canCrowd:()=>P,peopleCrowd:()=>F}),N=new h({colorWrite:!1,depthWrite:!1}),P=e=>!!e.renderer?.extensions?.has(`WEBGL_multi_draw`);function F(e,t,n,i,a,o=null){let u=V(),d=Object.keys(t).filter(e=>t[e]!==void 0),f=d.length,p=Math.min(6e4,n*(o?2:4)),m=new c(Math.max(1,f),3,3,o?N:i.many()),h=new r;h.setAttribute(`position`,new l(new Float32Array(9),3)),h.setAttribute(`normal`,new l(new Int8Array(12),4,!0)),h.setAttribute(`vdata`,new l(new Uint8Array(12),4)),h.setIndex([0,1,2]),m.addInstance(m.addGeometry(h)),m.geometry.dispose(),m.geometry=u.geometry,m._nbFree=!0,m._multiDrawBytesPerElement=4,m._visibilityChanged=!1;let g=m._indirectTexture,_=Math.ceil(Math.sqrt(f+p)),v=new Uint32Array(_*_),y=m._indirectTexture=new s(v,_,_,g.format,g.type),b=m._multiDrawStarts=new Int32Array(Math.max(1,f)),x=m._multiDrawCounts=new Int32Array(Math.max(1,f)),S=m._nbMany=new Int32Array(Math.max(1,f)).fill(1),C=new Int32Array(f),w=new Int32Array(f),T=new Uint8Array(p),E=new Uint32Array(p);g.dispose(),y.needsUpdate=!0,m.name=a,m.frustumCulled=!1,m.castShadow=!!o,m.receiveShadow=!o,m.raycast=()=>{},m.userData.dynamic=!0,m.userData.farShadow=!1,m.visible=!1,o&&(m.customDepthMaterial=o.many());let D=0,k=0;m.onBeforeRender=()=>{m._multiDrawCount=o?0:k,m._nbDone=!0},m.onBeforeShadow=()=>{m._multiDrawCount=o?k:0,m._nbDone=!0},e.scene.add(m);let A=(e,t)=>{D>=p||C[e]>=n||(T[D]=e,E[D++]=t,C[e]++)},j=new Map(d.map((e,t)=>[e,t])),M=new Map(d.map((e,t)=>[e,{push:e=>A(t,e)}]));return{mesh:m,of:e=>M.get(e),begin(){D=0,C.fill(0)},push(e,t){let n=j.get(e);n!==void 0&&A(n,t)},end(){if(m.visible=D>0,k=0,!D)return;let e=f;for(let n=0;n<f;n++){if(!C[n])continue;let r=t[d[n]];b[k]=u.range[r*2]*4,x[k]=u.range[r*2+1],S[k]=C[n],v[k++]=w[n]=e,e+=C[n]}for(let e=0;e<D;e++)v[w[T[e]]++]=E[e];O(y,0,e-1)||(y.needsUpdate=!0)}}}var ee=d({DETAIL:()=>Q,PLAIN:()=>L,POSE:()=>R,drawFigure:()=>$,isSkirt:()=>Z,lookTable:()=>G,peopleBatch:()=>q,peopleInstances:()=>J,peopleMaterials:()=>z,peopleShadow:()=>X,poseTable:()=>K,stock:()=>V}),I=e=>e.toFixed(5),L=262144,R=`
+uniform highp sampler2D uPose, uLook;
+#ifndef USE_BATCHING
+attribute float aRow;
+#endif
+#ifdef FOLK_CROWD
+uint crowdAt(int i){ int s=textureSize(batchingIdTexture,0).x; return texelFetch(batchingIdTexture,ivec2(i%s,i/s),0).r; } // people-crowd.js: first where each kind begins, then its people
+#endif
+flat varying float vMelt;
+vec3 folkP, folkN; int nbCid, nbRow=0, nbSet=0, folkRow=0;
+void rX(inout vec3 v, float a){ float c=cos(a), s=sin(a); v.yz=vec2(v.y*c+v.z*s,v.z*c-v.y*s); }
+void rZ(inout vec3 v, float a){ float c=cos(a), s=sin(a); v.xy=vec2(v.x*c-v.y*s,v.x*s+v.y*c); }
+void rY(inout vec3 v, float a){ float c=cos(a), s=sin(a); v.xz=vec2(v.x*c+v.z*s,v.z*c-v.x*s); }
+void nbPose(vec3 p, vec3 n){
+  #ifdef FOLK_CROWD
+  int row=int(crowdAt(int(crowdAt(gl_DrawID))+gl_InstanceID));
+  #elif defined(USE_BATCHING)
+  int row=int(getIndirectIndex(gl_DrawID));
+  #else
+  int row=int(aRow+.5);
+  #endif
+  vMelt=float((row>>12)&63); nbSet=row>>18; row&=4095; folkRow=row;
+  #define PT(k) texelFetch(uPose,ivec2(k,row),0)
+  const float HIP=${I(w.hip)}, UU=${I(E)};
+  vec4 a0=PT(0), a1=PT(1), a2=PT(2), a5=PT(5), a6=PT(6), a7=PT(7); int pt=int(vdata.w+.5)&15, sb=(int(vdata.z+.5)>>3)&7; nbCid=int(a6.z+.5);
+  if(sb==${T.tool}){ vec4 t=PT(13), q=PT(14); rY(p,q.x); rY(n,q.x); rX(p,t.w); rX(n,t.w); rZ(p,q.y); rZ(n,q.y); p+=t.xyz; }
+  else {
+  vec4 b0=PT(12); vec4 gi=vec4(0.); // girth, belly, how long the face is, how broad the jaw
+  #ifndef FOLK_SLIM
+  // stout and thin: the middle of the body (people-pose.js, stout(): what is held before it moves along)
+  gi=texelFetch(uLook,ivec2(0,nbCid),0); if(pt==1&&sb==2) p.z+=.15*max(0.,(1.+gi.y)*(1.+gi.x)-1.); else if(gi.x!=0.&&(pt==1||pt==7||pt==9||pt==11||pt==12)){ if(p.z>0.) p.z*=1.+gi.y*max(0.,1.-abs(p.y-.98)*3.); p.xz*=1.+gi.x*smoothstep(.35,1.,p.y)*(1.-smoothstep(1.2,1.5,p.y)); }
+  #endif
+  float tk=pt==11||pt==12||(pt==1&&sb==1)?smoothstep(HIP+.5*UU,HIP+7.5*UU,p.y):pt>=1&&pt<=6?1.:0.; // how much of the trunk's turn arrives here: the back is bent, not hinged
+  if(pt==2){ vec3 J=vec3(0.,${I(w.neck)},0.);
+    if(sb>0&&sb<=${T.mouth}){ int fc=int(PT(14).z+.5); float g=fract(p.y/UU+.001); bool low=g>.55; float tl=float((fc>>12)&15)/7.-1., mc=float((fc>>16)&15)/7.-1.; // tl: brows drawn together (+) or their inner ends up (-), mc: the corners of the mouth
+      #ifndef FOLK_SLIM
+      int hq=int(texelFetch(uLook,ivec2(${S.skin},nbCid),0).a+.5)-1; // 1, 2 a black eye; 4 x how hollow the eyes are (0..7)
+      #endif
+      if(sb==${T.eyes}){ p.x+=b0.w*.5*UU; if(((fc>>22)&1)==1&&p.z>4.235*UU) p.z=4.1*UU; /* no light in them */ else if(p.z>4.19*UU) p.y-=float((fc>>20)&3)*.1*UU; }
+      else if(sb==${T.lids}){ float dn=float(fc&15)/15., mv=fract(p.y/UU+.6)>.5?1.:0.;
+        #ifndef FOLK_SLIM
+        if((hq&3)>0&&(p.x>0.)==((hq&3)==2)){ dn=max(dn,.75); p.x+=(p.x-sign(p.x)*2.*UU)*.16; p.z+=.1*UU; } // a black eye: swollen, half shut
+        #endif
+        p.y-=mv*dn*1.32*UU; }
+      else if(sb==${T.brows}) p.y+=((float((fc>>8)&15)/15.-.5)*1.1+tl*(abs(p.x)/UU-2.05)*.42)*UU;
+      #ifndef FOLK_SLIM
+      else if(p.y>48.6*UU) p.z+=((hq>>2)&7)>1?.24*UU:0.; // bags under the eyes: they lie inside of the skull as long as nobody has any
+      #endif
+      else if(abs(p.x)>1.1*UU) p.y+=(mc>0.?mc*.36:mc*.62)*UU;
+      else if(low) p.y+=(.4-1.5*float((fc>>4)&15)/15.)*UU; }
+    else if(sb==${T.hat}&&b0.z>0.){ vec3 H=vec3(-.15,${I(54*E)},.1); float ti=-b0.z*b0.z*.75; p-=H; rX(p,ti); rX(n,ti); /* up first, then back: the hair stays under it */ p+=H+vec3(-.06,.17,.09)*b0.z; }
+    p.x*=(1.-gi.z)*(1.+gi.w*clamp((50.*UU-p.y)/(4.*UU),0.,1.)); p.y+=(p.y-J.y)*.8*gi.z; p-=J; p*=a2.w; rX(p,-a2.y); rX(n,-a2.y); rZ(p,a7.x); rZ(n,a7.x); rY(p,a2.z); rY(n,a2.z); p+=J; }
+  // a sleeve is one piece of cloth: it turns with the ball of the shoulder, twists on the way down and folds at the elbow (mitred like a pipe: wider outside, narrower in the crease). tools/folk.mjs has the same in plain JS
+  else if(pt>=3&&pt<=6){ float sd=pt<=4?1.:-1., y=p.y; vec4 A=pt<=4?PT(3):PT(4); const float EL=${I(w.el)}, SY=${I(w.shY)}, E1=1.5*UU;
+    float lo=pt==4||pt==6?1.:clamp((EL+E1-y)/(2.*E1),0.,1.), tw=clamp((SY+UU-y)/(SY+UU-EL-E1),0.,1.), m=4.*lo*(1.-lo), co=max(.7,cos(A.z*.5)), ko=1.+m*(1./co-1.), ki=1.-m*.5*(1.-co), w=1.+.5*gi.x;
+    vec3 c=vec3((p.x-sd*${I(w.shX)})*w,0.,p.z*w*(ko+ki)*.5-UU*(ko-ki)), al=vec3(0.,min(y-EL,0.),0.); rX(c,A.z*lo); rX(n,A.z*lo); rX(al,A.z); al.y+=max(y-EL,0.)+EL-SY;
+    rY(c,-sd*A.w*tw); rY(n,-sd*A.w*tw); rY(al,-sd*A.w); p=c+al; rZ(p,sd*A.y); rZ(n,sd*A.y); rX(p,A.x); rX(n,A.x); p+=vec3(sd*${I(w.shX)}*(1.+.75*gi.x),SY,0.); }
+  // trousers the same way: the seat stays with the pelvis, the knee folds
+  else if(pt>=7&&pt<=10){ float sd=pt<=8?1.:-1., sp=sd*a6.x-a7.y/HIP+PT(14).w; vec2 H=pt<=8?a5.xy:a5.zw; const float HX=${I(w.hipX)}, KN=${I(w.knee)}, K1=1.5*UU;
+    if(sb==${T.foot}){ vec3 J=vec3(sd*HX,${I(w.ankle)},0.); float f=pt<=8?b0.x:b0.y; p-=J; if(a1.x<4.){ vec4 y=PT(8); float w=pt<=8?y.x:y.y; rY(p,w); rY(n,w); } rX(p,f); rX(n,f); p+=J; }
+    float y=p.y, lo=pt==8||pt==10?1.:clamp((KN+K1-y)/(2.*K1),0.,1.), up=clamp((HIP+1.5*UU-y)/(3.5*UU),0.,1.), m=4.*lo*(1.-lo), co=max(.7,cos(H.y*.5)), ko=1.+m*(1./co-1.), ki=1.-m*.5*(1.-co);
+    float cz=p.z*(ko+ki)*.5+1.2*UU*(ko-ki); cz=mix(cz,min(cz,.098/max(H.x,.1)+max(HIP-2.*UU-y,0.)*1.5),smoothstep(1.7,2.1,H.x)); /* (knees drawn up to the chest: the lap folds in, else it would turn inside out) */
+    vec3 c=vec3(p.x-sd*HX,0.,cz), al=vec3(0.,min(y-KN,0.),0.); rX(c,-H.y*lo); rX(n,-H.y*lo); rX(al,-H.y); al.y+=max(min(y,HIP)-KN,0.)+KN-HIP;
+    rX(c,H.x*up); rX(n,H.x*up); rX(al,H.x); rZ(c,sp*up); rZ(n,sp*up); rZ(al,sp); p=c+al+vec3(sd*HX,HIP+max(y-HIP,0.),0.); }
+  else if(pt==11||pt==12){ float s=HIP-p.y, st=a7.z, hm=(a5.x+a5.z)*.5, fd=st*smoothstep(1.7,2.1,hm);
+    if(fd>0.&&p.z>0.){ float l=.01+min(.14/max(hm,.1)-.01,2.*max(s,0.))+max(s-.156,0.)*.6; p.z=mix(p.z,min(p.z,1.4*p.z*l/(p.z+l)),fd*clamp(1.+s/(1.5*UU),0.,1.)); } /* knees drawn up to the chest: the lap folds in, as with trousers */
+    if(s<=0.&&p.z<0.) p.z=mix(p.z,max(p.z*.45,-.07),st*clamp(1.+s/(6.*UU),0.,1.)); /* (bows and bustles are sat flat as well) */ if(s>0.){ float T=HIP-${I(w.knee)};
+    // cloth over two legs: each side follows its own leg, more in front of the leg that goes forward and behind the one that stays back
+    float sideL=clamp(p.x*4.+.5,0.,1.), m=clamp(p.z*4.+.5,0.,1.), fL=step(a5.z,a5.x), hF=max(a5.x,a5.z), hB=min(a5.x,a5.z), kF=mix(a5.w,a5.y,fL), kB=mix(a5.y,a5.w,fL), onF=mix(1.-sideL,sideL,fL);
+    float lead=pt==12?m*onF:0., gF=hF-lead*.42*kF*(1.-st); /* a long skirt is carried before the leg that steps out, as far as its ankle */
+    float g1=mix(hB*mix(1.,.45,onF),gF*mix(.4,1.,onF),m)*mix(mix(.3,.95,lead),1.,st), kn=mix(kB,kF,m)*mix(mix(.22,0.,lead),1.,st), hang=min(s/(T*2.),1.);
+    float B=0.; if(pt==12){ /* over a knee that is lifted high it falls from the knee, behind who kneels it reaches back over the foot */ B=(1.-m)*(1.-.6*onF)*smoothstep(1.4,1.8,kB)*(1.-st); float K=m*mix(.5,1.,onF)*smoothstep(1.1,1.6,kF)*(1.-st); g1=mix(mix(g1,hB,B),hF,K); kn=mix(mix(kn,kB,B),hF,K); }
+    g1=mix(g1,(a5.x+a5.z)*.5,st*.94); kn=mix(kn,(a5.y+a5.w)*.5,st*.94); /* on a seat it lies over both thighs as one piece and falls from the knees */ float lag=a7.w*hang*(1.-.92*lead); /* (the leg that goes ahead pushes the hem before it) */ if(pt==11){ /* a coat is pushed out by the thigh under it and hangs straight where there is none */ float hs=mix(a5.z,a5.x,sideL), ks=mix(a5.w,a5.y,sideL), q=mix(min(hs,0.),max(hs,0.),m); g1=mix(q+.12*(hs-q),g1,st); kn=mix(min(ks*.5,max(q*1.4,0.)),kn,st); }
+    float g2=g1-kn+lag; g1+=lag*.5; if(st<.5&&pt==12){ g2=mix(g2,g1,.35*(1.-B)); }
+    // who sits has it flat under him and close to the knees; at the knee it goes round in a bow of 14 cm, so that no fold is torn open
+    float z=p.z<0.?mix(p.z,max(p.z*.45,-.07),st):p.z-st*.55*max(p.z-.1,0.); const float W=.07; float u=clamp((s-T+W)/(2.*W),0.,1.), dg=(g2-g1)*u, th=g1+dg, gm=g1+dg*.5, l1=min(s,T-W), l2=2.*W*u*(1.-dg*dg/24.), l3=max(s-T-W,0.);
+    float x0=p.x, z0=p.z; p=vec3(p.x,0.,mix(z,max(z,-.17),B)); th*=min(1.,s*6.4); rX(p,pt==12?th*mix(.22,1.,max(st,B)):th); /* (below the waistband it only begins to turn) */ /* a long hem stays level while one walks: turned with the leg it would lift and show the shin */ rX(n,th); float oz=p.z; p.yz+=l1*vec2(-cos(g1),sin(g1))+l2*vec2(-cos(gm),sin(gm))+l3*vec2(-cos(g2),sin(g2));
+    if(st<.5){ // shins, toes and heels push the cloth before them: how far is reckoned at the knee, at 6 voxels and at the floor, and goes straight in between, so that no fold is torn open (models/people-build.js cuts all faces there)
+      const float SH=${I(w.knee-w.ankle)}, S6=${I(w.hip-6*E)}; vec2 kh=a5.yw-a5.xz, e=T*sin(a5.xz), h2=.09*a5.xz*a5.xz, lo=min(.7143/max(vec2(.5),cos(kh)),1.); // (a shin that is lifted is not as high: its heel is reached sooner)
+      float zK=oz+(T-W)*sin(g1), zE=zK+2.*W*sin(g1+.5*(g2-g1))+(S6-T-W)*sin(g2); vec3 Z=vec3(zK+W*sin(g1+.25*(g2-g1)),zE,zE+6.*UU*sin(g2)), L=vec3(smoothstep(.8,1.3,kh.x),lo.x,1.), R=vec3(smoothstep(.8,1.3,kh.y),lo.y,1.), zL=e.x-SH*sin(kh.x)*L, zR=e.y-SH*sin(kh.y)*R, P;
+      if(pt==11) P=clamp(mix(zR,zL,sideL)-.1-Z,-.2,0.)*clamp(-z0*16.,0.,1.); /* a coat rides on the thigh and the calf of the leg that stays back */
+      else { const vec3 Q=vec3(1.,.286,0.); vec3 a=zL+h2.x*Q+.13*L+.125, b=zR+h2.y*Q+.13*R+.125, c=zL-.13-L*(.06+.08*clamp(kh.x-b0.x,0.,1.)), d=zR-.13-R*(.06+.08*clamp(kh.y-b0.y,0.,1.));
+        P=clamp(mix(min(a,b),max(a,b),clamp(sign(a-b)*x0*8.+1.,0.,1.))-Z,0.,.4)*clamp(z0*16.,0.,1.)+clamp(mix(max(c,d),min(c,d),clamp(sign(d-c)*x0*8.+1.,0.,1.))-Z,-.34,0.)*clamp(-z0*16.,0.,1.); }
+      p.z+=(1.-2.*st)*(s<T?P.x*min(1.,1.25*s/T):s<S6?mix(P.x,P.y,(s-T)/(S6-T)):mix(P.y,P.z,min(1.,(s-S6)/(6.*UU)))); }
+    p.x-=a7.y*hang; p.x+=s*(1.-st)*((sideL*2.-1.)*abs(a6.x)*(pt==12?1.25:1.)+PT(14).w); // feet that step to the side or cross take the cloth with them
+    p.y+=HIP;
+    float e=.012-p.y-a1.y; if(pt==12&&e>0.&&a6.y==0.){ p.xz*=1.+.6*e/length(p.xz+vec2(0.,.001)); p.y+=e*.94; } /* what is too long lies on the ground round about */ } }
+  else if(pt==13){ vec3 J=vec3(${w.wheel.map(I)}); p-=J; rX(p,-a6.w); rX(n,-a6.w); p+=J; }
+  if(tk>0.){ vec3 J=vec3(0.,HIP,0.); p-=J; rX(p,-a1.z*tk); rX(n,-a1.z*tk); rZ(p,a2.x*tk); rZ(n,a2.x*tk); rY(p,a1.w*tk); rY(n,a1.w*tk); p+=J; }
+  if(pt!=0&&pt!=13){ if(a6.y!=0.){ vec3 J=vec3(0.,HIP,0.); p-=J; if(a1.x<4.){ float ro=PT(8).z; rY(p,ro); rY(n,ro); } /* over on his side */ rX(p,a6.y); rX(n,a6.y); p+=J; } p.y+=a1.y; p.x+=a7.y; }
+  }
+  float rm=floor(a1.x*.25); nbRow=int(rm); // people inside an opened house: 4 x room number + scale
+  p*=a1.x-rm*4.; rY(p,a0.w); rY(n,a0.w); folkP=p+a0.xyz; folkN=n;
+}
+`,te=`
+flat varying float vMelt; uniform float uNbPhase; // (for the shadows; the figures themselves melt as everything else does: core-fade.js)
+void nbMelt(){ if(vMelt>.5){ float h=fract(52.9829189*fract(dot(gl_FragCoord.xy+uNbPhase,vec2(.06711056,.00583715)))), k=vMelt; if(k<32.?h>=k/32.:h<(k-32.)/32.) discard; } }
+`;function z(t,n,r=!1){let i=t.makeVoxMat({}),a=i.onBeforeCompile,o=i.customProgramCacheKey.bind(i);i.vertexColors=!0,i.nbKind=0,i._nbPose=n.uPose;let s=(e,t)=>{Object.assign(e.uniforms,n),e.uniforms.uNbPhase=j,e.vertexShader=e.vertexShader.replace(`void main() {`,R+`
+void main() {`).replace(`#include <batching_vertex>`,`#ifdef USE_BATCHING
+mat4 batchingMatrix=mat4(1.);
+#endif`).replace(`#include <project_vertex>`,`transformed=folkP;
+#include <project_vertex>`),e.fragmentShader=t?t(e.fragmentShader):e.fragmentShader.replace(`void main() {`,te+`
+void main() {
+nbMelt();`)};i.onBeforeCompile=(t,n)=>{a.call(i,t,n),s(t,k),t.vertexShader=t.vertexShader.replace(`void main() {`,`flat varying float vNbMelt;
+void main() {`).replace(`#include <beginnormal_vertex>`,`nbPose(position,normal.xyz); vec3 objectNormal=folkN;
+`).replace(`#include <color_vertex>`,``).replace(`#include <project_vertex>`,`{ int sl=(int(vdata.w+.5)>>4); vColor=sl==0?vec4(1.):texelFetch(uLook,ivec2(sl+nbSet*16,nbCid),0); float hu=vColor.a; vColor.a=1.; vInst=vec2(float(nbCid),-1.); { int pt=int(vdata.w+.5)&15, sb=(int(vdata.z+.5)>>3)&7; if(sl==${S.skin}&&pt==2&&hu>1.5){ int hq=int(hu+.5)-1; float y=position.y/${I(E)}; if(sb==${T.lids}||(sb==${T.mouth}&&y>48.6)) vColor.rgb*=(hq&3)>0&&(position.x>0.)==((hq&3)==2)?vec3(.45,.32,.74):mix(vec3(1.),vec3(.5,.38,.46),float((hq>>2)&7)/7.); else if(sb==0&&y<50.) vColor.rgb*=mix(vec3(1.),vec3(.56,.54,.55),float(hq>>5)/7.*clamp((50.-y)/2.5,0.,1.)); /* unshaven */ } nbWho=sl==${S.skin}||(pt==2&&sb!=${T.hat}&&position.y<${I(52*E)})||(pt>=3&&pt<=6&&position.y<${I(w.el)})||(pt>=7&&pt<=12&&sb!=${T.foot})?5:4; /* (what swings shakes the snow off) */ } vNbMelt=vMelt<.5?2.:vMelt<32.?vMelt/32.:(32.-vMelt)/32.; vM.y=int(vdata.z+.5)&7; } ${e}
+#include <project_vertex>`)},i.customProgramCacheKey=()=>`people|`+o();let c=new v({depthPacking:f});if(c.onBeforeCompile=e=>{s(e),e.vertexShader=e.vertexShader.replace(`#include <common>`,`#include <common>
+attribute vec4 vdata;`).replace(`#include <begin_vertex>`,`#include <begin_vertex>
+nbPose(position,vec3(0.,1.,0.));`)},c.customProgramCacheKey=()=>`peopleDepth`,r)for(let e of[i,c])e.defines={...e.defines,FOLK_CROWD:1};else{let e=null;i.many=()=>(e||=z(t,n,!0)).mat,c.many=()=>(e||=z(t,n,!0)).depth}return{mat:i,depth:c}}var B=null;function V(){if(B)return B;let e=b(),t=[],a=e=>Object.fromEntries(Object.entries(e).map(([e,n])=>(t.push(n),[e,t.length-1]))),o={fine:{cuts:a(e.cuts),heads:a(e.heads),hats:a(e.hats),bags:a(e.bags),props:a(e.props)},plain:Object.fromEntries(Object.entries(e.plain).map(([e,t])=>[e,a(t)])),mid:a(e.mid),midHats:a(e.midHats),midProps:a(e.midProps),far:a(e.far)},s=0,c=0;for(let e of t)s+=e.position.length/3,c+=e.index.length;let d=new Float32Array(s*3),f=new Int8Array(s*4),p=new Uint8Array(s*4),m=new Uint32Array(c),h=new Int32Array(t.length*2),g=new Int32Array(d.buffer),_=new Int32Array(f.buffer),v=new Int32Array(p.buffer),y=0,S=0,C=0;for(let e of t)C=Math.max(C,e.position.length/3);let w=2<<Math.ceil(Math.log2(C)),T=new Int32Array(w),E=new Int32Array(C);t.forEach((e,t)=>{let n=new Int32Array(e.position.buffer,e.position.byteOffset,e.position.length),r=new Int32Array(e.normal.buffer,e.normal.byteOffset,e.normal.length/4),i=new Int32Array(e.vdata.buffer,e.vdata.byteOffset,e.vdata.length/4);T.fill(0);for(let e=0;e<i.length;e++){let t=Math.imul(n[e*3],0x9e3779b1)^Math.imul(n[e*3+1],0x85ebca6b)^Math.imul(n[e*3+2],0xc2b2ae35)^Math.imul(r[e]^i[e]<<7,668265263),a;for(t=(t^t>>>15)&w-1;(a=T[t]-1)>=0&&(g[a*3]!==n[e*3]||g[a*3+1]!==n[e*3+1]||g[a*3+2]!==n[e*3+2]||_[a]!==r[e]||v[a]!==i[e]);)t=t+1&w-1;a<0&&(a=y++,T[t]=y,g[a*3]=n[e*3],g[a*3+1]=n[e*3+1],g[a*3+2]=n[e*3+2],_[a]=r[e],v[a]=i[e]),E[e]=a}for(let t=0;t<e.index.length;t++)m[S+t]=E[e.index[t]];h[t*2]=S,h[t*2+1]=e.index.length,S+=e.index.length});let O=new r;O.setAttribute(`position`,new l(d.slice(0,y*3),3).onUpload(H)),O.setAttribute(`normal`,new l(f.slice(0,y*4),4,!0).onUpload(H)),O.setAttribute(`vdata`,new l(p.slice(0,y*4),4,!1).onUpload(H)),O.setIndex(new l(m,1).onUpload(H)),O.boundingBox=new n(new u(-1,0,-1),new u(1,3,1)),O.boundingSphere=new i(new u(0,1,0),2),x();for(let e of[o.fine,o.plain]){e.prop=new Int16Array(256).fill(-1);for(let[t,n]of Object.entries(D)){let r=t;r&&e.props[r]!==void 0&&(e.prop[n]=e.props[r])}}return B={geometry:O,range:h,G:o}}function H(){this.array=new this.array.constructor(0)}var U=new m,W=null;function G(e){if(!W){W=[];for(let e=0;e<16;e++)U.set(_[C(e)].color),W.push([U.r,U.g,U.b])}let n=new Float32Array(32*e*4),r=new s(n,32,e,y,t);return r.needsUpdate=!0,{tex:r,set(e,t){n[e*32*4]=t.girth||0,n[e*32*4+1]=t.belly||0,n[e*32*4+2]=t.face||0,n[e*32*4+3]=t.jaw||0;for(let r=1;r<16;r++)for(let i=0;i<2;i++){U.set((i?r===S.hat&&!t.hat?t.cols[S.hair]:t.midCols[r]:t.cols[r])||`#808080`);let a=(e*32+r+i*16)*4;n[a]=U.r/W[r][0],n[a+1]=U.g/W[r][1],n[a+2]=U.b/W[r][2],n[a+3]=r===S.skin&&!i?1+(t.eye||0)+4*Math.round(7*(t.hollow||0))+32*Math.round(7*(t.stubble||0)):1}r.needsUpdate=!0}}}function K(e){let n=new Float32Array(15*e*4),r=new s(n,15,e,y,t);return r.onUpdate=()=>r.sent=!0,r.needsUpdate=!0,{tex:r,data:n,send(t){t&&(A(r),r.image.height=r.sent?Math.min(e,t):e,r.needsUpdate=!0)}}}function q(e,t,n,i){let a=V(),o=new c(n,3,3,t),s=new r;s.setAttribute(`position`,new l(new Float32Array(9),3)),s.setAttribute(`normal`,new l(new Int8Array(12),4,!0)),s.setAttribute(`vdata`,new l(new Uint8Array(12),4)),s.setIndex([0,1,2]),o.addInstance(o.addGeometry(s)),o.geometry.dispose(),o.geometry=a.geometry,o._nbFree=!0,o._multiDrawBytesPerElement=4,o._visibilityChanged=!1,o.name=i,o.frustumCulled=!1,o.castShadow=!1,o.receiveShadow=!0,o.raycast=()=>{},o.userData.dynamic=!0,o.visible=!1;let u=o._indirectTexture.image.data,d=o._multiDrawStarts,f=o._multiDrawCounts,p={mesh:o,n:0,begin(){p.n=0},draw(e,t){e===void 0||e<0||p.n>=n||(d[p.n]=a.range[e*2]*4,f[p.n]=a.range[e*2+1],u[p.n++]=t)},end(){o.visible=p.n>0,p.n&&(o._indirectTexture.needsUpdate=!0)}};return o.onBeforeRender=()=>{o._multiDrawCount=p.n,o._nbDone=!0},o.onBeforeShadow=()=>{o._multiDrawCount=0},e.scene.add(o),p}function J(e,t,n,r,i,s=null){let c=V(),l=new a;l.setIndex(c.geometry.index);for(let e of[`position`,`normal`,`vdata`])l.setAttribute(e,c.geometry.getAttribute(e));let u=new g(new Float32Array(n),1).setUsage(o);l.setAttribute(`aRow`,u),l.setDrawRange(c.range[t*2],c.range[t*2+1]),l.boundingBox=c.geometry.boundingBox,l.boundingSphere=c.geometry.boundingSphere,l.instanceCount=0;let d=new p(l,r);d.name=i,d.frustumCulled=!1,d.raycast=()=>{},d.userData.farShadow=!1,d.userData.dynamic=!0,d.castShadow=!!s,d.receiveShadow=!s,d.visible=!1;let f=u.array,m={m:d,n:0,begin(){m.n=0},push(e){m.n<n&&(f[m.n++]=e)},end(){u.clearUpdateRanges(),d.visible=m.n>0,m.n&&(u.addUpdateRange(0,m.n),u.needsUpdate=!0,s||(l.instanceCount=m.n))}};return s&&(d.customDepthMaterial=s,d.onBeforeRender=()=>{l.instanceCount=0},d.onBeforeShadow=()=>{l.instanceCount=m.n}),e.scene.add(d),m}var Y=null;function X(e,t,n,r,i){let{G:a}=V(),o=e=>a.far[e]??a.mid[e]??a.midHats[e]??a.midProps[e];if(P(e))return F(e,Object.fromEntries(t.map(e=>[e,o(e)])),n,null,i+`-shadow`,r);Y||=new h({colorWrite:!1,depthWrite:!1});let s=t.map(t=>J(e,o(t),n,Y,i+`-shadow-`+t,r)),c=Object.fromEntries(t.map((e,t)=>[e,s[t]]));return{begin(){for(let e of s)e.begin()},push(e,t){c[e]?.push(t)},end(){for(let e of s)e.end()}}}var Z=e=>/^(dress|bustle|cape|blouse|maid|gown|lass)$/.test(e.mid),Q=[13,36,125];function $(e,t,n,r,i,a,o,s){let{G:c}=V(),l=r+4096*i;if(n<2){let r=n?c.plain:c.fine;e.draw(r.cuts[t.cut]??r.cuts.waist,l),e.draw(r.heads[t.head]??r.heads.short,l),a&1&&t.hat&&e.draw(r.hats[t.hat],l),a&2&&(t.bag&&e.draw(r.bags[t.bag],l),t.gear&&e.draw(r.bags[t.gear],l)),o&&(o!==D.satchel||t.bag!==`satchel`)&&e.draw(r.prop[o],l),s&&e.draw(s===1?r.props.umbrella:r.props[t.shade]??r.props.parasol,l)}else l+=L,n===2?(e.draw(c.mid[t.mid]??c.mid.plain,l),a&1&&t.midHat&&e.draw(c.midHats[t.midHat],l),o&&e.draw(c.plain.prop[o],l)):e.draw(Z(t)?c.far.dress:c.far.man,l),s&&e.draw(s===1?c.midProps.umbrella:c.midProps.parasol,l)}export{Z as a,J as c,ee as d,K as f,M as g,F as h,$ as i,z as l,P as m,L as n,G as o,V as p,R as r,q as s,Q as t,X as u};
