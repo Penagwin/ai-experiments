@@ -1,0 +1,1 @@
+import{wearMap as e}from"./wear-map-B3VSQp3P.js";self.onmessage=t=>{let n=e(t.data);self.postMessage(n,[n.buffer])};

@@ -1,0 +1,1 @@
+import{t as e}from"./crescent-set-BZgdGh94.js";try{let t=e(),n=[];for(let e in t)for(let r of[...t[e].lods,...t[e].shade||[]])n.push(r.position.buffer,r.normal.buffer,r.vdata.buffer,r.index.buffer);self.postMessage({r:t},[...new Set(n)])}catch(e){self.postMessage({err:String(e.stack||e)})}

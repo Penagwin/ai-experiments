@@ -1,0 +1,1 @@
+import{n as e}from"./rough-things-Bkf5MBhM.js";self.onmessage=t=>{try{let n=e(t.data),r=new Set;for(let e in n)for(let t of n[e])for(let e of[`position`,`normal`,`vdata`,`index`])t[e]?.buffer&&r.add(t[e].buffer);self.postMessage({O:n},[...r])}catch(e){self.postMessage({err:String(e.stack||e)})}};

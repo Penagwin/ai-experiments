@@ -1,0 +1,1 @@
+import{nodThings as e}from"./nod-things-DNWh6j1j.js";self.onmessage=()=>{try{let t=e(),n=new Set;for(let e in t)for(let r of t[e])for(let e of[`position`,`normal`,`vdata`,`index`])r[e]?.buffer&&n.add(r[e].buffer);self.postMessage({O:t},[...n])}catch(e){self.postMessage({err:String(e.stack||e)})}};

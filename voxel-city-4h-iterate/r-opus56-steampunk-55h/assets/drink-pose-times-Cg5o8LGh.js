@@ -1,0 +1,1 @@
+import{as as e}from"./index-DfDCcu97.js";var t=e({SIP:()=>n}),n={swig:5.4,offer:2.2,take:1.7,hand:.75,shakeout:7};export{t as n,n as t};

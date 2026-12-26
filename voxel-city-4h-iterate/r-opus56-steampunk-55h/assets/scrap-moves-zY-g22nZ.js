@@ -1,0 +1,1 @@
+import{as as e}from"./index-DfDCcu97.js";var t=e({FALL:()=>i,HIT:()=>n,LAST:()=>r,REACH:()=>a}),n={jab:.27,hook:.4,shove:.34,swing:.44},r={jab:.6,hook:.78,shove:.78,swing:.9,stagger:.75},i={t:.46,back:.5,up:1.35},a={blow:.92,hold:.74,stick:1.12,poke:.78};export{t as a,a as i,n,r,i as t};
